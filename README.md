@@ -23,6 +23,10 @@ PublicEye is a full-featured OSINT intelligence platform that performs live scan
 
 It’s designed for analysts, investigators, and security teams who require real-time intelligence capabilities.
 
+## Demo data
+
+The Investigations and IOC Manager pages, and the IOC and case counters on the dashboard, show hardcoded samples; the scan and lookup modules return live results. Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.
+
 ---
 
 ## Screenshots

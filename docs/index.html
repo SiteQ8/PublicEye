@@ -175,6 +175,7 @@ table{width:100%;border-collapse:collapse;font-size:.7rem}th{text-align:left;pad
 
 <!-- INVESTIGATIONS -->
 <div class="pg" id="pg-inv">
+<p style="font-size:.7rem;color:var(--text3);margin:0 0 10px">Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional. The scan and lookup modules run live against public APIs.</p>
 <div class="inv"><div class="inv-id">INV-001</div><div><div class="inv-t">Phishing Campaign — Regional Escalation</div><div class="inv-m">16 domains · 41 IOCs · Mar 8</div></div><span class="b br">CRITICAL</span></div>
 <div class="inv"><div class="inv-id">INV-002</div><div><div class="inv-t">Brand Impersonation — Arabic OTP Harvesting</div><div class="inv-m">23 domains · 12 IOCs · Mar 5</div></div><span class="b bw">HIGH</span></div>
 <div class="inv"><div class="inv-id">INV-003</div><div><div class="inv-t">Proactive Hunt — Attack Surface Audit</div><div class="inv-m">3 subdomains · 14 credentials · Mar 1</div></div><span class="b bb">MEDIUM</span></div>
@@ -182,14 +183,15 @@ table{width:100%;border-collapse:collapse;font-size:.7rem}th{text-align:left;pad
 
 <!-- IOC MANAGER -->
 <div class="pg" id="pg-ioc">
+<p style="font-size:.7rem;color:var(--text3);margin:0 0 10px">Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional. The scan and lookup modules run live against public APIs.</p>
 <div class="mg"><div class="mc mc-r"><div class="mv" style="color:var(--red)">12</div><div class="ml">Total IOCs</div></div><div class="mc mc-g"><div class="mv" style="color:var(--gold)">5</div><div class="ml">Domains</div></div><div class="mc mc-c"><div class="mv" style="color:var(--cyan)">4</div><div class="ml">IPs</div></div><div class="mc mc-p"><div class="mv" style="color:var(--purple)">3</div><div class="ml">Hashes</div></div></div>
 <div class="sbox"><div class="slbl">Add IOC</div><div class="srow"><select class="sinp" id="iT" style="max-width:120px;appearance:auto"><option>domain</option><option>ip</option><option>hash</option><option>email</option><option>url</option><option>cve</option></select><input class="sinp" id="iV" placeholder="IOC value"><button class="sbtn" onclick="addIOC()">+ ADD</button></div></div>
 <div class="card"><div class="ct">IOCs <em id="iC">12</em></div><div id="iL">
 <div class="ioc"><span class="ioc-t" style="color:var(--gold)">domain</span><span class="ioc-v">kw-bank-login.com</span><span class="b br">Phishing</span></div>
-<div class="ioc"><span class="ioc-t" style="color:var(--gold)">domain</span><span class="ioc-v">nbk-secure-update.net</span><span class="b br">Phishing</span></div>
-<div class="ioc"><span class="ioc-t" style="color:var(--gold)">domain</span><span class="ioc-v">kfh-verify.org</span><span class="b br">Phishing</span></div>
+<div class="ioc"><span class="ioc-t" style="color:var(--gold)">domain</span><span class="ioc-v">demobank-a-secure-update.example</span><span class="b br">Phishing</span></div>
+<div class="ioc"><span class="ioc-t" style="color:var(--gold)">domain</span><span class="ioc-v">demobank-b-verify.example</span><span class="b br">Phishing</span></div>
 <div class="ioc"><span class="ioc-t" style="color:var(--gold)">domain</span><span class="ioc-v">kuwait-cbk-notice.com</span><span class="b br">C2</span></div>
-<div class="ioc"><span class="ioc-t" style="color:var(--gold)">domain</span><span class="ioc-v">zain-rewards-kw.net</span><span class="b bw">Suspicious</span></div>
+<div class="ioc"><span class="ioc-t" style="color:var(--gold)">domain</span><span class="ioc-v">demotel-a-rewards.example</span><span class="b bw">Suspicious</span></div>
 <div class="ioc"><span class="ioc-t" style="color:var(--cyan)">ip</span><span class="ioc-v">185.220.101.34</span><span class="b br">C2</span></div>
 <div class="ioc"><span class="ioc-t" style="color:var(--cyan)">ip</span><span class="ioc-v">91.215.85.142</span><span class="b br">Bulletproof</span></div>
 <div class="ioc"><span class="ioc-t" style="color:var(--cyan)">ip</span><span class="ioc-v">45.133.1.89</span><span class="b bw">Recon</span></div>
