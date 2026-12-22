@@ -44,7 +44,7 @@ try:
 except ImportError:
     HAS_WHOIS = False
 
-VERSION = "2.0.0"
+VERSION = "3.0.0"
 BANNER = r"""
     ____        __    ___      ______
    / __ \__  __/ /_  / (_)____/ ____/_  _____
@@ -59,7 +59,7 @@ BANNER = r"""
 # Configuration
 OUTPUT_DIR = Path("./publiceye_reports")
 CONFIG = {
-    "user_agent": "PublicEye-OSINT/2.0 (+https://github.com/SiteQ8/PublicEye)",
+    "user_agent": f"PublicEye-OSINT/{VERSION} (+https://github.com/SiteQ8/PublicEye)",
     "timeout": 10,
     "max_threads": 10,
     "output_format": "json",
@@ -80,16 +80,41 @@ def log(msg, level="info"):
     print(f"  {c}[{tag.get(level, 'INFO')}]{Colors.N} {msg}")
 
 
-def safe_request(url, timeout=10):
+def detail(msg):
+    """One question and what came back. Only -v shows it."""
+    if CONFIG["verbose"]:
+        print(f"  {Colors.D}       {msg}{Colors.N}")
+
+
+def reason(error):
+    """The first line of an error, or its name when it says nothing."""
+    text = str(error).strip()
+    return f"{type(error).__name__}: {text.splitlines()[0][:120]}" if text else type(error).__name__
+
+
+def safe_request(url):
     """Get a page, or None when it does not answer."""
     if not HAS_REQUESTS:
         return None
     try:
         headers = {"User-Agent": CONFIG["user_agent"]}
-        resp = requests.get(url, headers=headers, timeout=timeout, verify=True)
+        resp = requests.get(url, headers=headers, timeout=CONFIG["timeout"], verify=True)
+        detail(f"GET {url}: {resp.status_code}, {len(resp.content)} bytes")
         return resp
-    except Exception:
+    except Exception as e:
+        detail(f"GET {url}: {reason(e)}")
         return None
+
+
+def ask_dns(name, rtype):
+    """The records of a name. Raises when there are none, as dnspython does."""
+    try:
+        answers = dns.resolver.resolve(name, rtype)
+    except Exception as e:
+        detail(f"DNS {rtype} {name}: {reason(e)}")
+        raise
+    detail(f"DNS {rtype} {name}: {len(answers)} records")
+    return answers
 
 
 # Domain intelligence
@@ -105,7 +130,7 @@ class DomainIntel:
         if HAS_DNS:
             for rtype in ["A", "AAAA", "MX", "NS", "TXT", "SOA", "CNAME", "SRV"]:
                 try:
-                    answers = dns.resolver.resolve(target, rtype)
+                    answers = ask_dns(target, rtype)
                     records = [str(r) for r in answers]
                     results["findings"][f"dns_{rtype.lower()}"] = records
                     log(f"DNS {rtype}: {', '.join(records[:3])}", "data")
@@ -128,12 +153,13 @@ class DomainIntel:
                 results["findings"]["whois"] = whois_data
                 log(f"Registrar: {whois_data['registrar']}", "data")
                 log(f"Registered to: {whois_data['org']}", "data")
-            except Exception:
+            except Exception as e:
                 log("WHOIS gave no answer", "warn")
+                detail(f"WHOIS {target}: {reason(e)}")
 
         # HTTP Headers
         resp = safe_request(f"https://{target}")
-        if resp:
+        if resp is not None:
             interesting = {}
             for h in ["Server", "X-Powered-By", "X-Frame-Options", "Content-Security-Policy",
                        "Strict-Transport-Security", "X-Content-Type-Options", "X-XSS-Protection",
@@ -147,7 +173,7 @@ class DomainIntel:
                 log(f"HTTP {h}: {v}", "data")
 
         # Security Headers Assessment
-        if resp:
+        if resp is not None:
             security_headers = ["Strict-Transport-Security", "Content-Security-Policy",
                                 "X-Frame-Options", "X-Content-Type-Options", "X-XSS-Protection",
                                 "Referrer-Policy", "Permissions-Policy"]
@@ -273,8 +299,8 @@ class SubdomainEnum:
                             ct_subs.add(name)
                 found.extend(ct_subs)
                 log(f"Names in the certificate logs: {len(ct_subs)}", "data")
-            except Exception:
-                pass
+            except Exception as e:
+                detail(f"crt.sh sent something that is no list: {reason(e)}")
 
         # Active: DNS brute force
         if HAS_DNS:
@@ -288,7 +314,8 @@ class SubdomainEnum:
                 try:
                     resolver.resolve(fqdn, "A")
                     return fqdn
-                except Exception:
+                except Exception as e:
+                    detail(f"DNS A {fqdn}: {type(e).__name__}")
                     return None
 
             with concurrent.futures.ThreadPoolExecutor(max_workers=CONFIG["max_threads"]) as executor:
@@ -347,8 +374,9 @@ class IPIntel:
             rdns = socket.gethostbyaddr(ip)
             results["findings"]["reverse_dns"] = rdns[0]
             log(f"Reverse DNS: {rdns[0]}", "data")
-        except Exception:
+        except Exception as e:
             results["findings"]["reverse_dns"] = None
+            detail(f"Reverse DNS {ip}: {reason(e)}")
 
         # Geolocation via ip-api.com
         resp = safe_request(f"http://ip-api.com/json/{ip}?fields=status,country,regionName,city,zip,lat,lon,isp,org,as,query")
@@ -393,7 +421,7 @@ class EmailIntel:
         # MX Records
         if HAS_DNS:
             try:
-                mx_records = dns.resolver.resolve(domain, "MX")
+                mx_records = ask_dns(domain, "MX")
                 mx_list = sorted([(r.preference, str(r.exchange).rstrip(".")) for r in mx_records])
                 results["findings"]["mx_records"] = mx_list
                 for pref, mx in mx_list:
@@ -423,7 +451,7 @@ class EmailIntel:
         # SPF Record
         if HAS_DNS:
             try:
-                txt_records = dns.resolver.resolve(domain, "TXT")
+                txt_records = ask_dns(domain, "TXT")
                 for r in txt_records:
                     txt = str(r).strip('"')
                     if txt.startswith("v=spf1"):
@@ -435,7 +463,7 @@ class EmailIntel:
         # DMARC Record
         if HAS_DNS:
             try:
-                dmarc = dns.resolver.resolve(f"_dmarc.{domain}", "TXT")
+                dmarc = ask_dns(f"_dmarc.{domain}", "TXT")
                 for r in dmarc:
                     txt = str(r).strip('"')
                     if "v=DMARC1" in txt:
@@ -453,7 +481,7 @@ class EmailIntel:
             found_dkim = []
             for sel in selectors:
                 try:
-                    dkim = dns.resolver.resolve(f"{sel}._domainkey.{domain}", "TXT")
+                    ask_dns(f"{sel}._domainkey.{domain}", "TXT")
                     found_dkim.append(sel)
                 except Exception:
                     pass
@@ -501,9 +529,9 @@ class TechFingerprint:
         log(f"Software: {target}", "info")
 
         resp = safe_request(f"https://{target}")
-        if not resp:
+        if resp is None:
             resp = safe_request(f"http://{target}")
-        if not resp:
+        if resp is None:
             log("The site did not answer", "fail")
             return results
 
@@ -571,6 +599,7 @@ class PortScanner:
                 sock.settimeout(2)
                 result = sock.connect_ex((ip, port))
                 sock.close()
+                detail(f"Port {port}/tcp: {'open' if result == 0 else os.strerror(result)}")
                 if result == 0:
                     return port
             except Exception:
@@ -631,11 +660,12 @@ class SocialDiscovery:
             url = url_template.format(user=username)
             try:
                 resp = requests.get(url, headers={"User-Agent": CONFIG["user_agent"]},
-                                    timeout=8, allow_redirects=True)
+                                    timeout=CONFIG["timeout"], allow_redirects=True)
+                detail(f"GET {url}: {resp.status_code}")
                 if resp.status_code == 200:
                     return {"platform": name, "url": url, "status": "found"}
-            except Exception:
-                pass
+            except Exception as e:
+                detail(f"GET {url}: {reason(e)}")
             return None
 
         found = []
@@ -758,7 +788,7 @@ Examples:
     parser.add_argument("-t", "--target", required=True, help="A domain, an IP address, an email address or a user name")
     parser.add_argument("-m", "--module", required=True, help="One module or several with commas between them")
     parser.add_argument("-o", "--output", choices=["json", "csv", "html"], default="json", help="Format of the report; an HTML copy is always written too")
-    parser.add_argument("-v", "--verbose", action="store_true", help="Kept for later, changes nothing yet")
+    parser.add_argument("-v", "--verbose", action="store_true", help="Show each question and what came back, also when nothing did")
     parser.add_argument("--threads", type=int, default=10, help="How many requests at once")
     parser.add_argument("--timeout", type=int, default=10, help="Seconds to wait for an answer")
     parser.add_argument("--version", action="version", version=f"PublicEye {VERSION}")
@@ -770,6 +800,11 @@ Examples:
     CONFIG["timeout"] = args.timeout
 
     print(BANNER)
+    for package, there, without in (("dnspython", HAS_DNS, "DNS is not asked"),
+                                    ("requests", HAS_REQUESTS, "no site or service is asked"),
+                                    ("python-whois", HAS_WHOIS, "WHOIS is not asked")):
+        if not there:
+            log(f"The {package} package is missing, so {without}", "warn")
 
     modules_to_run = args.module.lower().split(",")
     all_results = {"target": args.target, "timestamp": datetime.datetime.now().isoformat(),

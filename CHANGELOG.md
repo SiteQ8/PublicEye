@@ -9,6 +9,11 @@
 - The page for API keys is gone, because no module used a key. Keys saved by an older version can be removed under "Who is asked".
 - Made up cases use reserved addresses and `.example` names only.
 - The HTML report of the command line is plain and prints well, and what a target publishes is escaped in it.
+- The command line carries the number of the page, 3.0.0. It still said 2.0.0, and wrote that in its reports.
+- `-v` shows each question and what came back, also when nothing did. It did nothing before.
+- `--timeout` holds for web pages and services too, not only for the certificate.
+- A site that answers with an error, such as 403, is read. It was reported as one that did not answer.
+- A package that is missing is named at the start, with what cannot be asked without it.
 
 ## 3.0.0, 23 March 2026
 

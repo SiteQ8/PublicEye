@@ -19,7 +19,7 @@ Use it only on systems you own or have written permission to test, and look peop
 
 ## The page
 
-Open [siteq8.github.io/PublicEye](https://siteq8.github.io/PublicEye/), or `docs/index.html` from a clone. The account on the first screen is already filled in; it opens the page and protects nothing.
+Open [siteq8.github.io/PublicEye](https://siteq8.github.io/PublicEye/), or `docs/index.html` from a clone. The first screen takes your domain, or shows a sample that asks nobody.
 
 These modules show their answer on the page:
 
@@ -58,7 +58,7 @@ python3 publiceye.py -t example.com -m domain
 | `social` | Asks 15 sites whether a user name has a page | No |
 | `full` | Every module that suits the target | Yes, for a domain or an address |
 
-Several modules can be named with commas between them: `-m domain,ssl,email`. Other options: `-o json`, `csv` or `html` for the report, `--threads` and `--timeout`. Reports are written to `publiceye_reports/`, always with an HTML copy.
+Several modules can be named with commas between them: `-m domain,ssl,email`. Other options: `-o json`, `csv` or `html` for the report, `-v` to see each question and what came back, `--threads` and `--timeout`. Reports are written to `publiceye_reports/`, always with an HTML copy.
 
 ## Limits
 
@@ -68,6 +68,15 @@ Several modules can be named with commas between them: `-m domain,ssl,email`. Ot
 - DKIM is looked for under usual names only, so "none answered" is not proof that there is none.
 - Search sites sometimes refuse to be shown in a frame. Each result has a link that opens it in a new tab.
 
+## Tests
+
+```bash
+pip install pytest
+python3 -m pytest
+```
+
+They ask nobody: a small site on your own machine stands in for the target.
+
 <!-- about -->
 ## The author and the book
 
@@ -75,7 +84,7 @@ Several modules can be named with commas between them: `-m domain,ssl,email`. Ot
 
 PublicEye is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When one of these services closes or changes its answers, the question is corrected in the tool, and what the network chapters say about mail and domain names is checked against it. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Some public services close and others change their answers, so the questions in the tool are corrected, and with them what the network chapters say about mail and domain names. It adds:
 
 - A check of mail protection: whether a domain publishes SPF, DMARC and DKIM, and whether its policy stops a forged message or only reports it (chapter 8, Network and Cloud Security, Residency and Sovereignty)
 - Fourteen search queries to try on your own domain, which show the files that have slipped out to search engines (chapter 10, Data Protection and Privacy Engineering)
@@ -97,7 +106,7 @@ The [About page](https://siteq8.github.io/PublicEye/about/) shows where each of 
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين تتوقف خدمة من هذه الخدمات أو تتغير أجوبتها يعدل السؤال في الأداة، ثم يراجع عليه ما يقوله فصل الشبكات عن البريد وأسماء النطاقات.
+تتوقف بعض الخدمات العلنية وتتغير أجوبة بعضها، فتعدل أسئلة الأداة وما يقابلها في فصل الشبكات عن أسماء النطاقات.
 
 - ما يراه المهاجم قبل أن يلمس خادما واحدا، من منافذ رصدت من قبل وأسماء بقيت في الشهادات (الفصل 2، التهديدات والمهاجمون)
 - فحص حماية البريد: هل ينشر النطاق سجلات SPF وDMARC وDKIM، وهل تمنع سياسته الرسالة المزورة أم تكتفي بالتبليغ عنها (الفصل 7، أمن الشبكات)
