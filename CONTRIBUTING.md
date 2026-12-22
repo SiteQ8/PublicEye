@@ -1,21 +1,12 @@
-# Contributing to PublicEye
+# Contributing
 
-## Adding Modules
+A new module for the command line is a class in `publiceye.py`:
 
-1. Create a new class in `publiceye.py` following the existing pattern.
-2. Implement a static `run(target)` method returning a results dict.
-3. Add the module to `MODULE_MAP` in the `main()` function.
-4. Use `log()`, `safe_request()`, and `concurrent.futures` for consistency.
-5. Document the module in README.md.
+1. Give it a static `run(target)` method that returns a dictionary with `module`, `target` and `findings`.
+2. Add it to `MODULE_MAP` in `main()` and to the list of modules in the help text.
+3. Use `safe_request()` for every web request and `log()` for every message.
+4. Add its row to the table in the README, and say whether it touches the target.
 
-## Code Standards
+The code runs on Python 3.8 and later, and still starts when an optional package is missing.
 
-- Python 3.8+ compatible
-- Type hints encouraged
-- Use `safe_request()` for all HTTP calls
-- Graceful degradation when optional libraries missing
-- No exploitation or destructive capabilities
-
-## Commit Messages
-
-Use: `add:`, `fix:`, `docs:`, `refactor:`, `test:`
+PublicEye reads and reports. Anything that exploits, overloads or changes a target does not belong here.

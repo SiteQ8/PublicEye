@@ -1,15 +1,20 @@
 ---
-name: Bug Report
-about: Report an issue
-title: '[BUG] '
+name: Something is wrong
+about: A module fails or gives a wrong answer
+title: ''
 labels: bug
 assignees: SiteQ8
 ---
-## Module
-## Target Type
-## Expected vs Actual
-## Error Output
+**The module, and whether it was the page or the command line**
+
+**What you typed** (use example.com in place of a real name)
+
+**What you expected, and what happened**
+
+**The error, if there was one**
+
 ```
-paste output
+paste it here
 ```
-## Python Version
+
+**Python version or browser**

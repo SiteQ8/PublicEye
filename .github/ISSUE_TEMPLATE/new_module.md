@@ -1,12 +1,14 @@
 ---
-name: New Module Request
-about: Suggest a new OSINT module
-title: '[MODULE] '
+name: A new module
+about: Suggest another public source to ask
+title: ''
 labels: enhancement
 assignees: SiteQ8
 ---
-## Module Name
-## Data Sources
-## Output Fields
-## Passive/Active
-## References
+**What question would it answer**
+
+**Which service answers it, and does it need a key**
+
+**Does it touch the target**
+
+**A link to the documentation of the service**

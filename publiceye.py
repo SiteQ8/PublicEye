@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """
-PublicEye: Open Source Intelligence Framework
-OSINT platform for security professionals.
+PublicEye asks public sources about a domain, an address, a mailbox or a user
+name, and writes the answers to a report.
 
-Author: Ali AlEnezi (@SiteQ8)
+Use it only on systems you own or have written permission to test, and look
+people up only for lawful, defensive work.
+
+Author: Ali AlEnezi (SiteQ8)
 License: MIT
 """
 
 import argparse
+import html
 import json
 import sys
 import os
@@ -48,11 +52,11 @@ BANNER = r"""
  / ____/ /_/ / /_/ / / / /__/ /___/ /_/ /  __/
 /_/    \__,_/_.___/_/_/\___/_____/\__, /\___/
                                  /____/
-    Open Source Intelligence Framework  v{version}
-    github.com/SiteQ8/PublicEye
+    What public sources say about a name or an address, {version}
+    Only for systems you own or have written permission to test
 """.format(version=VERSION)
 
-# ─── Configuration ────────────────────────────────────────────────────
+# Configuration
 OUTPUT_DIR = Path("./publiceye_reports")
 CONFIG = {
     "user_agent": "PublicEye-OSINT/2.0 (+https://github.com/SiteQ8/PublicEye)",
@@ -63,7 +67,7 @@ CONFIG = {
 }
 
 
-# ─── Utilities ────────────────────────────────────────────────────────
+# Utilities
 class Colors:
     R = "\033[91m"; G = "\033[92m"; Y = "\033[93m"; B = "\033[94m"
     C = "\033[96m"; W = "\033[97m"; D = "\033[90m"; N = "\033[0m"; BOLD = "\033[1m"
@@ -77,7 +81,7 @@ def log(msg, level="info"):
 
 
 def safe_request(url, timeout=10):
-    """Make HTTP request with error handling."""
+    """Get a page, or None when it does not answer."""
     if not HAS_REQUESTS:
         return None
     try:
@@ -88,16 +92,14 @@ def safe_request(url, timeout=10):
         return None
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# MODULE 1: DOMAIN INTELLIGENCE
-# ═══════════════════════════════════════════════════════════════════════
+# Domain intelligence
 class DomainIntel:
-    """Domain reconnaissance."""
+    """DNS records, WHOIS, web headers, robots.txt and sitemap."""
 
     @staticmethod
     def run(target):
         results = {"module": "domain_intel", "target": target, "findings": {}}
-        log(f"Domain Intelligence: {target}", "info")
+        log(f"Domain: {target}", "info")
 
         # DNS Records
         if HAS_DNS:
@@ -124,10 +126,10 @@ class DomainIntel:
                     "country": str(w.country or ""),
                 }
                 results["findings"]["whois"] = whois_data
-                log(f"WHOIS Registrar: {whois_data['registrar']}", "data")
-                log(f"WHOIS Org: {whois_data['org']}", "data")
+                log(f"Registrar: {whois_data['registrar']}", "data")
+                log(f"Registered to: {whois_data['org']}", "data")
             except Exception:
-                log("WHOIS lookup failed", "warn")
+                log("WHOIS gave no answer", "warn")
 
         # HTTP Headers
         resp = safe_request(f"https://{target}")
@@ -155,35 +157,33 @@ class DomainIntel:
             score = len(present) / len(security_headers) * 100
             results["findings"]["security_score"] = round(score, 1)
             level = "pass" if score >= 70 else "warn" if score >= 40 else "fail"
-            log(f"Security Headers Score: {score:.0f}% ({len(present)}/{len(security_headers)})", level)
+            log(f"Security headers: {len(present)} of {len(security_headers)} present", level)
 
         # Robots.txt
         resp_robots = safe_request(f"https://{target}/robots.txt")
         if resp_robots and resp_robots.status_code == 200:
             disallowed = re.findall(r"Disallow:\s*(.+)", resp_robots.text)
             results["findings"]["robots_disallowed"] = disallowed[:20]
-            log(f"Robots.txt: {len(disallowed)} disallowed paths", "data")
+            log(f"Robots.txt: {len(disallowed)} paths kept from search engines", "data")
 
         # Sitemap
         resp_sitemap = safe_request(f"https://{target}/sitemap.xml")
         if resp_sitemap and resp_sitemap.status_code == 200:
             urls = re.findall(r"<loc>(.*?)</loc>", resp_sitemap.text)
             results["findings"]["sitemap_urls"] = len(urls)
-            log(f"Sitemap: {len(urls)} URLs indexed", "data")
+            log(f"Sitemap: {len(urls)} pages listed", "data")
 
         return results
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# MODULE 2: SSL/TLS ANALYSIS
-# ═══════════════════════════════════════════════════════════════════════
+# SSL and TLS analysis
 class SSLAnalysis:
-    """TLS certificate and protocol analysis."""
+    """The certificate a server shows, and how long it has left."""
 
     @staticmethod
     def run(target, port=443):
         results = {"module": "ssl_analysis", "target": target, "findings": {}}
-        log(f"SSL/TLS Analysis: {target}:{port}", "info")
+        log(f"Certificate: {target}:{port}", "info")
 
         try:
             ctx = ssl.create_default_context()
@@ -214,8 +214,8 @@ class SSLAnalysis:
                     results["findings"]["certificate"] = cert_data
                     log(f"Subject: {cert_data['subject_cn']}", "data")
                     log(f"Issuer: {cert_data['issuer_org']} ({cert_data['issuer_cn']})", "data")
-                    log(f"Protocol: {protocol} | Cipher: {cipher[0] if cipher else 'N/A'}", "data")
-                    log(f"SAN entries: {len(san)}", "data")
+                    log(f"Protocol: {protocol}, cipher: {cipher[0] if cipher else 'none'}", "data")
+                    log(f"Names on it: {len(san)}", "data")
                     log(f"Valid until: {cert_data['not_after']}", "data")
 
                     # Expiry check
@@ -229,17 +229,15 @@ class SSLAnalysis:
                         pass
 
         except Exception as e:
-            log(f"SSL analysis failed: {e}", "fail")
+            log(f"No certificate to read: {e}", "fail")
             results["findings"]["error"] = str(e)
 
         return results
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# MODULE 3: SUBDOMAIN ENUMERATION
-# ═══════════════════════════════════════════════════════════════════════
+# Subdomain enumeration
 class SubdomainEnum:
-    """Passive and active subdomain discovery."""
+    """Names from the certificate logs, then a list of common names tried in DNS."""
 
     COMMON_SUBS = [
         "www", "mail", "ftp", "smtp", "pop", "imap", "webmail", "ns1", "ns2",
@@ -257,7 +255,7 @@ class SubdomainEnum:
     @staticmethod
     def run(target):
         results = {"module": "subdomain_enum", "target": target, "findings": {"subdomains": []}}
-        log(f"Subdomain Enumeration: {target}", "info")
+        log(f"Subdomains: {target}", "info")
 
         found = []
 
@@ -274,13 +272,13 @@ class SubdomainEnum:
                         if name.endswith(f".{target}") and "*" not in name:
                             ct_subs.add(name)
                 found.extend(ct_subs)
-                log(f"Certificate Transparency: {len(ct_subs)} subdomains", "data")
+                log(f"Names in the certificate logs: {len(ct_subs)}", "data")
             except Exception:
                 pass
 
         # Active: DNS brute force
         if HAS_DNS:
-            log("DNS brute-force (common subdomains)...", "info")
+            log("Trying common names in DNS", "info")
             resolver = dns.resolver.Resolver()
             resolver.timeout = 3
             resolver.lifetime = 3
@@ -303,25 +301,23 @@ class SubdomainEnum:
         found = sorted(set(found))
         results["findings"]["subdomains"] = found
         results["findings"]["count"] = len(found)
-        log(f"Total subdomains discovered: {len(found)}", "pass" if found else "warn")
+        log(f"Subdomains found: {len(found)}", "pass" if found else "warn")
         for sub in found[:15]:
             log(f"  {sub}", "data")
         if len(found) > 15:
-            log(f"  ... and {len(found) - 15} more", "data")
+            log(f"  and {len(found) - 15} more", "data")
 
         return results
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# MODULE 4: IP INTELLIGENCE
-# ═══════════════════════════════════════════════════════════════════════
+# IP intelligence
 class IPIntel:
-    """IP address reconnaissance and geolocation."""
+    """Reverse DNS, country and network of an address."""
 
     @staticmethod
     def run(target):
         results = {"module": "ip_intel", "target": target, "findings": {}}
-        log(f"IP Intelligence: {target}", "info")
+        log(f"Address: {target}", "info")
 
         # Resolve if hostname
         ip = target
@@ -331,7 +327,7 @@ class IPIntel:
                 results["findings"]["resolved_ip"] = ip
                 log(f"Resolved to: {ip}", "data")
         except Exception:
-            log("DNS resolution failed", "fail")
+            log("The name does not resolve", "fail")
             return results
 
         # IP type
@@ -342,7 +338,7 @@ class IPIntel:
             results["findings"]["is_global"] = addr.is_global
             results["findings"]["is_multicast"] = addr.is_multicast
             results["findings"]["is_loopback"] = addr.is_loopback
-            log(f"IPv{addr.version} | Private: {addr.is_private} | Global: {addr.is_global}", "data")
+            log(f"IPv{addr.version}, {'private' if addr.is_private else 'public'}", "data")
         except Exception:
             pass
 
@@ -372,11 +368,9 @@ class IPIntel:
         return results
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# MODULE 5: EMAIL INTELLIGENCE
-# ═══════════════════════════════════════════════════════════════════════
+# Email intelligence
 class EmailIntel:
-    """Email address and domain email infrastructure analysis."""
+    """Who receives the mail of a domain, and whether SPF, DMARC and DKIM are there."""
 
     @staticmethod
     def run(target):
@@ -387,14 +381,14 @@ class EmailIntel:
             domain = target.split("@")[1]
             results["findings"]["email"] = target
             results["findings"]["domain"] = domain
-            log(f"Email Intelligence: {target}", "info")
+            log(f"Mailbox: {target}", "info")
 
             # Email format validation
             email_regex = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
             results["findings"]["valid_format"] = bool(re.match(email_regex, target))
         else:
             domain = target
-            log(f"Email Domain Intelligence: {target}", "info")
+            log(f"Mail of the domain: {target}", "info")
 
         # MX Records
         if HAS_DNS:
@@ -422,7 +416,7 @@ class EmailIntel:
                 else:
                     provider = "Custom / Self-hosted"
                 results["findings"]["email_provider"] = provider
-                log(f"Email Provider: {provider}", "data")
+                log(f"Mail provider: {provider}", "data")
             except Exception:
                 pass
 
@@ -434,7 +428,7 @@ class EmailIntel:
                     txt = str(r).strip('"')
                     if txt.startswith("v=spf1"):
                         results["findings"]["spf"] = txt
-                        log(f"SPF: {txt[:80]}...", "data")
+                        log(f"SPF: {txt[:80]}", "data")
             except Exception:
                 pass
 
@@ -448,10 +442,10 @@ class EmailIntel:
                         results["findings"]["dmarc"] = txt
                         policy = re.search(r"p=(\w+)", txt)
                         if policy:
-                            log(f"DMARC Policy: {policy.group(1)}", "data")
+                            log(f"DMARC policy: {policy.group(1)}", "data")
             except Exception:
                 results["findings"]["dmarc"] = None
-                log("DMARC: Not configured", "warn")
+                log("DMARC: none", "warn")
 
         # DKIM (common selectors)
         if HAS_DNS:
@@ -465,16 +459,14 @@ class EmailIntel:
                     pass
             results["findings"]["dkim_selectors"] = found_dkim
             if found_dkim:
-                log(f"DKIM selectors found: {', '.join(found_dkim)}", "data")
+                log(f"DKIM selectors that answered: {', '.join(found_dkim)}", "data")
 
         return results
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# MODULE 6: TECHNOLOGY FINGERPRINTING
-# ═══════════════════════════════════════════════════════════════════════
+# Technology fingerprinting
 class TechFingerprint:
-    """Web technology detection and fingerprinting."""
+    """What a page and its headers give away about the software behind it."""
 
     SIGNATURES = {
         "WordPress": ["/wp-content/", "/wp-includes/", "wp-json"],
@@ -506,13 +498,13 @@ class TechFingerprint:
     @staticmethod
     def run(target):
         results = {"module": "tech_fingerprint", "target": target, "findings": {"technologies": []}}
-        log(f"Technology Fingerprinting: {target}", "info")
+        log(f"Software: {target}", "info")
 
         resp = safe_request(f"https://{target}")
         if not resp:
             resp = safe_request(f"http://{target}")
         if not resp:
-            log("Could not fetch target", "fail")
+            log("The site did not answer", "fail")
             return results
 
         body = resp.text.lower()
@@ -530,7 +522,7 @@ class TechFingerprint:
         results["findings"]["count"] = len(set(detected))
 
         for tech in sorted(set(detected)):
-            log(f"Detected: {tech}", "data")
+            log(f"Seen: {tech}", "data")
 
         # Server header
         server = resp.headers.get("Server", "")
@@ -546,11 +538,9 @@ class TechFingerprint:
         return results
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# MODULE 7: PORT SCANNER (Lightweight)
-# ═══════════════════════════════════════════════════════════════════════
+# Port scanner (lightweight)
 class PortScanner:
-    """Lightweight TCP port scanner for common service ports."""
+    """Tries common TCP ports. This one touches the target itself, so have permission first."""
 
     COMMON_PORTS = {
         21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS",
@@ -564,13 +554,13 @@ class PortScanner:
     @staticmethod
     def run(target, ports=None):
         results = {"module": "port_scanner", "target": target, "findings": {"open_ports": []}}
-        log(f"Port Scanner: {target}", "info")
+        log(f"Ports: {target}", "info")
 
         # Resolve hostname
         try:
             ip = socket.gethostbyname(target)
         except Exception:
-            log("Could not resolve target", "fail")
+            log("The name does not resolve", "fail")
             return results
 
         scan_ports = ports or PortScanner.COMMON_PORTS.keys()
@@ -595,22 +585,20 @@ class PortScanner:
                 if port:
                     service = PortScanner.COMMON_PORTS.get(port, "Unknown")
                     open_ports.append({"port": port, "service": service, "state": "open"})
-                    log(f"Port {port}/tcp OPEN — {service}", "data")
+                    log(f"Port {port}/tcp is open: {service}", "data")
 
         open_ports.sort(key=lambda x: x["port"])
         results["findings"]["open_ports"] = open_ports
         results["findings"]["total_open"] = len(open_ports)
         results["findings"]["total_scanned"] = len(list(scan_ports))
-        log(f"Open ports: {len(open_ports)} / {len(list(scan_ports))} scanned", "pass")
+        log(f"Open ports: {len(open_ports)} of {len(list(scan_ports))} tried", "pass")
 
         return results
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# MODULE 8: SOCIAL MEDIA DISCOVERY
-# ═══════════════════════════════════════════════════════════════════════
+# Social media discovery
 class SocialDiscovery:
-    """Check username existence across social platforms."""
+    """Asks each site whether a user name has a page there."""
 
     PLATFORMS = {
         "GitHub": "https://github.com/{user}",
@@ -633,10 +621,10 @@ class SocialDiscovery:
     @staticmethod
     def run(username):
         results = {"module": "social_discovery", "target": username, "findings": {"profiles": []}}
-        log(f"Social Media Discovery: {username}", "info")
+        log(f"User name: {username}", "info")
 
         if not HAS_REQUESTS:
-            log("requests library required", "fail")
+            log("The requests package is missing", "fail")
             return results
 
         def check_platform(name, url_template):
@@ -658,21 +646,19 @@ class SocialDiscovery:
                 result = future.result()
                 if result:
                     found.append(result)
-                    log(f"Found: {result['platform']} — {result['url']}", "data")
+                    log(f"{result['platform']} answered: {result['url']}", "data")
 
         results["findings"]["profiles"] = found
         results["findings"]["platforms_checked"] = len(SocialDiscovery.PLATFORMS)
         results["findings"]["profiles_found"] = len(found)
-        log(f"Profiles found: {len(found)} / {len(SocialDiscovery.PLATFORMS)} checked", "pass")
+        log(f"Sites that answered with a page: {len(found)} of {len(SocialDiscovery.PLATFORMS)}", "pass")
 
         return results
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# REPORT GENERATION
-# ═══════════════════════════════════════════════════════════════════════
+# Report generation
 class Reporter:
-    """Multi-format report generation."""
+    """Writes the results as JSON, CSV or HTML."""
 
     @staticmethod
     def save(data, target, fmt="json"):
@@ -695,72 +681,87 @@ class Reporter:
                         writer.writerow([mod, key, json.dumps(val, default=str)])
         elif fmt == "html":
             path = OUTPUT_DIR / f"publiceye-{safe_target}-{timestamp}.html"
-            Reporter._generate_html(data, path)
+            Reporter._write_html(data, path)
 
         log(f"Report saved: {path}", "pass")
         return str(path)
 
     @staticmethod
-    def _generate_html(data, path):
-        modules_html = ""
+    def _write_html(data, path):
+        esc = html.escape
+        parts = ""
         for mod in data.get("modules", []):
-            findings = ""
-            for k, v in mod.get("findings", {}).items():
-                findings += f"<tr><td style='font-weight:600;color:#f0a500'>{k}</td><td>{json.dumps(v, default=str, indent=1)[:500]}</td></tr>"
-            modules_html += f"""
-            <h2 style="color:#00d4ff;border-bottom:1px solid #1e2d3e;padding-bottom:6px">{mod.get('module','')}</h2>
-            <p style="color:#7a8ea0">Target: {mod.get('target','')}</p>
-            <table style="width:100%;border-collapse:collapse"><tbody>{findings}</tbody></table>"""
+            rows = ""
+            for key, value in mod.get("findings", {}).items():
+                text = json.dumps(value, default=str, indent=1, ensure_ascii=False)[:500]
+                rows += f"<tr><th>{esc(str(key))}</th><td>{esc(text)}</td></tr>\n"
+            parts += f"<h2>{esc(str(mod.get('module', '')))}</h2>\n<table>{rows}</table>\n"
 
-        html = f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>PublicEye Report</title>
-<style>body{{font-family:monospace;background:#0a0e14;color:#c8d6e5;padding:24px;max-width:960px;margin:0 auto}}
-h1{{color:#f0a500}}td{{padding:6px 10px;border-bottom:1px solid #1e2d3e;font-size:13px;vertical-align:top;word-break:break-all}}</style></head>
-<body><h1>PublicEye OSINT Report</h1>
-<p>Generated: {datetime.datetime.now().isoformat()}</p>
-<p>Target: {data.get('target','')}</p>
-{modules_html}
-<p style="margin-top:24px;color:#4a5d70;font-size:12px">PublicEye v{VERSION} — github.com/SiteQ8/PublicEye</p>
-</body></html>"""
-        with open(path, "w") as f:
-            f.write(html)
+        when = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+        target = esc(str(data.get("target", "")))
+        page = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PublicEye report: {target}</title>
+<style>
+body {{ max-width: 960px; margin: 0 auto; padding: 40px 24px; background: #fff; color: #221136; font: 16px/1.6 system-ui, "Segoe UI", Roboto, sans-serif; }}
+h1 {{ margin: 0; font-size: 30px; line-height: 1.25; }}
+h2 {{ margin: 36px 0 8px; font-size: 20px; color: #3a1c5c; }}
+p {{ color: #5c4a70; }}
+table {{ width: 100%; border-collapse: collapse; }}
+th, td {{ padding: 8px 16px 8px 0; border-top: 1px solid #ddd3e8; text-align: left; vertical-align: top; }}
+th {{ width: 220px; font-weight: 600; }}
+td {{ white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace; }}
+</style>
+</head>
+<body>
+<h1>{target}</h1>
+<p>Written by PublicEye {VERSION} on {when}. Long values are cut here and are whole in the JSON file.</p>
+{parts}<p>What public sources say can be old or wrong, so check a finding before you act on it.</p>
+</body>
+</html>
+"""
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(page)
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# CLI INTERFACE
-# ═══════════════════════════════════════════════════════════════════════
+# CLI interface
 def main():
     parser = argparse.ArgumentParser(
-        description="PublicEye — Open Source Intelligence Framework",
+        description="Asks public sources about a domain, an address, a mailbox or a user name.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Modules:
-  domain       Domain intelligence (DNS, WHOIS, HTTP headers, security)
-  ssl          SSL/TLS certificate and protocol analysis
-  subdomains   Subdomain enumeration (CT logs + DNS brute-force)
-  ip           IP intelligence (geolocation, reverse DNS, ASN)
-  email        Email infrastructure analysis (MX, SPF, DMARC, DKIM)
-  tech         Web technology fingerprinting
-  ports        Lightweight TCP port scanner
-  social       Social media username discovery
-  full         Run all applicable modules
+  domain       DNS records, WHOIS, web headers, robots.txt and sitemap
+  ssl          The certificate, its names and its days left
+  subdomains   Names from the certificate logs and a list of common ones
+  ip           Reverse DNS, country, network
+  email        MX, SPF, DMARC and DKIM
+  tech         What the web page gives away about its software
+  ports        Tries 23 common TCP ports on the target itself
+  social       Asks 15 sites whether a user name has a page
+  full         Every module that suits the target
+
+Use it only on systems you own or have written permission to test.
 
 Examples:
   publiceye.py -t example.com -m domain
   publiceye.py -t example.com -m full
-  publiceye.py -t 8.8.8.8 -m ip
+  publiceye.py -t 192.0.2.10 -m ip
   publiceye.py -t user@example.com -m email
   publiceye.py -t johndoe -m social
   publiceye.py -t example.com -m subdomains -o html
         """
     )
-    parser.add_argument("-t", "--target", required=True, help="Target (domain, IP, email, username)")
-    parser.add_argument("-m", "--module", required=True, help="Module to run (domain,ssl,subdomains,ip,email,tech,ports,social,full)")
-    parser.add_argument("-o", "--output", choices=["json", "csv", "html"], default="json", help="Output format")
-    parser.add_argument("-v", "--verbose", action="store_true", help="Verbose output")
-    parser.add_argument("--threads", type=int, default=10, help="Max concurrent threads")
-    parser.add_argument("--timeout", type=int, default=10, help="Request timeout in seconds")
-    parser.add_argument("--version", action="version", version=f"PublicEye v{VERSION}")
+    parser.add_argument("-t", "--target", required=True, help="A domain, an IP address, an email address or a user name")
+    parser.add_argument("-m", "--module", required=True, help="One module or several with commas between them")
+    parser.add_argument("-o", "--output", choices=["json", "csv", "html"], default="json", help="Format of the report; an HTML copy is always written too")
+    parser.add_argument("-v", "--verbose", action="store_true", help="Kept for later, changes nothing yet")
+    parser.add_argument("--threads", type=int, default=10, help="How many requests at once")
+    parser.add_argument("--timeout", type=int, default=10, help="Seconds to wait for an answer")
+    parser.add_argument("--version", action="version", version=f"PublicEye {VERSION}")
 
     args = parser.parse_args()
 
@@ -813,7 +814,7 @@ Examples:
     # Summary
     total_findings = sum(len(m.get("findings", {})) for m in all_results["modules"])
     print(f"\n{Colors.BOLD}{'='*60}{Colors.N}")
-    print(f"  PublicEye Scan Complete")
+    print("  Done")
     print(f"{'='*60}")
     print(f"  Target:   {args.target}")
     print(f"  Modules:  {len(all_results['modules'])}")
