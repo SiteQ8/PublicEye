@@ -10,6 +10,8 @@
 /* PublicEye: the purple and yellow of its mark, flat */
 @font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
 @font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
+@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-arabic-600.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
 :root {
   color-scheme: dark;
   --bg: #221136; --raised: #2f1a4a; --well: #180b28; --line: #46306a; --edge: #9175bd; --text: #f8f4ff; --dim: #cfc0e6;
@@ -51,7 +53,7 @@ button { cursor: pointer; }
 .btn[disabled] { cursor: default; border-color: var(--line); background: var(--raised); color: var(--dim); }
 .btn.small { min-height: 44px; padding: 6px 16px; font-size: .9375rem; }
 label { color: var(--dim); }
-.box { width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid var(--edge); border-radius: 4px; background: var(--well); color: var(--text); }
+.box { width: 100%; min-height: 48px; padding: 8px 14px; line-height: 1.85; border: 1px solid var(--edge); border-radius: 4px; background: var(--well); color: var(--text); }
 ::placeholder { color: var(--dim); opacity: 1; }
 
 /* the way in */
@@ -125,7 +127,7 @@ td { color: var(--dim); }
 .feed { max-height: 26rem; overflow-y: auto; }
 .feed li { display: grid; grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 12rem); gap: 4px 16px; padding-block: 9px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .feed span { color: var(--dim); font-size: .9375rem; }
-.feed p { padding-block: 14px; color: var(--dim); }
+.feed p { grid-column: 1 / -1; padding-block: 14px; color: var(--dim); }
 code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
 .places li { padding-block: 10px; border-bottom: 1px solid var(--line); color: var(--dim); }
 
@@ -152,9 +154,13 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
   .ask .btn { flex: 1 1 auto; }
   .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .figures > div:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .card dl > div { grid-template-columns: 6rem minmax(0, 1fr); font-size: .9375rem; }
+  .card dl > div { grid-template-columns: 7rem minmax(0, 1fr); font-size: .9375rem; }
   .feed li { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .wide { min-width: 36rem; }
+  .wide, .wide tbody, .wide tr, .wide th, .wide td { display: block; }
+  .wide thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .wide tr { padding-block: 12px; border-bottom: 1px solid var(--line); }
+  .wide th, .wide td { padding: 2px 0; border: 0; overflow-wrap: anywhere; }
+  .wide .btn { margin-block: 8px 4px; }
 }
 @media (prefers-reduced-motion: no-preference) { .btn, .link, .app nav button, .tabs button { transition: background-color .15s, border-color .15s, color .15s; } }
 </style>
@@ -198,6 +204,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
         <tr><th scope="row">Which ports were seen open?</th><td>Shodan InternetDB</td></tr>
         <tr><th scope="row">Can others send mail in its name?</th><td>dns.google</td></tr>
         <tr><th scope="row">When was it registered, and until when?</th><td>rdap.org</td></tr>
+        <tr><th scope="row">Which security headers does it send?</th><td>The site itself</td></tr>
       </tbody>
     </table>
   </div>
@@ -223,7 +230,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
       <button class="btn" type="button" id="sample">Show the sample</button>
     </form>
     <ul class="asks" id="asks"></ul>
-    <p class="note" id="demo"><b>Demo data:</b> the answers below are hardcoded samples that only show how the tool works. The domain and everything said about it are made up, and nothing was asked.</p>
+    <p class="note" id="demo"><b>Demo data:</b> the answers below are hardcoded samples that only show how the tool works. The name example.com is kept for examples, everything said about it here is made up, and nothing was asked.</p>
     <p id="said" role="status"></p>
     <div class="answers" id="answers"></div>
   </section>
@@ -283,7 +290,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
     <h1>Social media</h1>
     <p>Searches public pages for a name or a word. Each tab is a different search site.</p>
     <form class="ask" data-ask="social">
-      <input class="box" aria-label="A name, a user name or a word" placeholder="A name, a user name or a word" spellcheck="false">
+      <input class="box" dir="auto" aria-label="A name, a user name or a word" placeholder="A name, a user name or a word" spellcheck="false">
       <button class="btn first" type="submit">Search</button>
     </form>
     <div class="frame" data-frame></div>
@@ -293,7 +300,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
     <h1>Telegram</h1>
     <p>Searches public Telegram channels and groups for a word, for example the name of your organization.</p>
     <form class="ask" data-ask="tg">
-      <input class="box" aria-label="A word" placeholder="A word, for example your brand" spellcheck="false">
+      <input class="box" dir="auto" aria-label="A word" placeholder="A word, for example your brand" spellcheck="false">
       <button class="btn first" type="submit">Search</button>
     </form>
     <div class="frame" data-frame></div>
@@ -303,7 +310,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
     <h1>Dark web mentions</h1>
     <p>An ordinary web search for pages that name your organization beside onion addresses or leaks. It does not enter the Tor network.</p>
     <form class="ask" data-ask="dark">
-      <input class="box" aria-label="A word" placeholder="Your organization or domain" spellcheck="false">
+      <input class="box" dir="auto" aria-label="A word" placeholder="Your organization or domain" spellcheck="false">
       <button class="btn first" type="submit">Search</button>
     </form>
     <div class="frame" data-frame></div>
@@ -361,7 +368,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
     <h1>Images</h1>
     <p>Searches for images by words. To start from a picture you already have, use one of the sites below.</p>
     <form class="ask" data-ask="image">
-      <input class="box" aria-label="Words" placeholder="Words that describe the image" spellcheck="false">
+      <input class="box" dir="auto" aria-label="Words" placeholder="Words that describe the image" spellcheck="false">
       <button class="btn first" type="submit">Search</button>
     </form>
     <div class="frame" data-frame></div>
@@ -393,7 +400,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
       <select class="box" id="kind" aria-label="Kind">
         <option value="domain">Domain</option><option value="ip">Address</option><option value="hash">Hash</option><option value="email">Email</option><option value="url">Link</option><option value="cve">CVE</option>
       </select>
-      <input class="box" id="value" aria-label="Value" placeholder="The value" autocapitalize="none" spellcheck="false">
+      <input class="box" id="value" dir="auto" aria-label="Value" placeholder="The value" autocapitalize="none" spellcheck="false">
       <button class="btn first" type="submit">Add</button>
     </form>
     <div id="cases"></div>
@@ -422,19 +429,19 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
     <p>There is no server behind this page. What you type goes from your browser to these services, which see your address and your question. No module needs a key.</p>
     <div class="sheet part">
       <table class="wide">
-        <thead><tr><th scope="col">Module</th><th scope="col">Where the question goes</th><th scope="col">How long it waits</th></tr></thead>
+        <thead><tr><th scope="col">Module</th><th scope="col">Where the question goes</th><th scope="col">How the answer comes</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Records and mail protection</th><td>dns.google, with 10 usual DKIM selectors tried by name</td><td>15 seconds, 8 for each selector</td></tr>
-          <tr><th scope="row">Names with certificates</th><td>crt.sh, and the first 80 names are shown</td><td>30 seconds</td></tr>
-          <tr><th scope="row">Hosting</th><td>ipwho.is</td><td>15 seconds</td></tr>
-          <tr><th scope="row">Ports on record</th><td>internetdb.shodan.io</td><td>15 seconds</td></tr>
-          <tr><th scope="row">Registration</th><td>rdap.org</td><td>15 seconds</td></tr>
-          <tr><th scope="row">Security headers</th><td>The domain itself, one request for its front page</td><td>12 seconds</td></tr>
-          <tr><th scope="row">User name</th><td>The 20 sites in its table</td><td>5 seconds each</td></tr>
-          <tr><th scope="row">New certificates</th><td>certstream.calidog.io</td><td>Until you stop it, and it keeps 500 names</td></tr>
-          <tr><th scope="row">Social media, dark web, queries, images, phone</th><td>searx.be, and phonebook.cz for social media and addresses</td><td>Shown in a frame</td></tr>
-          <tr><th scope="row">Telegram</th><td>tgstat.com and lyzem.com</td><td>Shown in a frame</td></tr>
-          <tr><th scope="row">Archive, GitHub, Bitcoin</th><td>web.archive.org, github.com and blockchain.com</td><td>Opened in a new tab</td></tr>
+          <tr><th scope="row">Records and mail protection</th><td>dns.google, with 10 usual DKIM selectors tried by name</td><td>Within 15 seconds, or 8 for each selector</td></tr>
+          <tr><th scope="row">Names with certificates</th><td>crt.sh, and the first 80 names are shown</td><td>Within 30 seconds</td></tr>
+          <tr><th scope="row">Hosting</th><td>ipwho.is</td><td>Within 15 seconds</td></tr>
+          <tr><th scope="row">Ports on record</th><td>internetdb.shodan.io</td><td>Within 15 seconds</td></tr>
+          <tr><th scope="row">Registration</th><td>rdap.org</td><td>Within 15 seconds</td></tr>
+          <tr><th scope="row">Security headers</th><td>The domain itself, one request for its front page</td><td>Within 12 seconds</td></tr>
+          <tr><th scope="row">User name</th><td>The 20 sites in its table</td><td>Within 5 seconds from each site</td></tr>
+          <tr><th scope="row">New certificates</th><td>certstream.calidog.io</td><td>Until you stop it, and the latest 500 names are kept</td></tr>
+          <tr><th scope="row">Social media, dark web, queries, images, phone</th><td>searx.be, and phonebook.cz for social media and addresses</td><td>In a frame</td></tr>
+          <tr><th scope="row">Telegram</th><td>tgstat.com and lyzem.com</td><td>In a frame</td></tr>
+          <tr><th scope="row">Archive, GitHub, Bitcoin</th><td>web.archive.org, github.com and blockchain.com</td><td>In a new tab</td></tr>
         </tbody>
       </table>
     </div>
@@ -501,17 +508,21 @@ async function ask(url, ms = 15000) {
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms);
   try { return await (await fetch(url, { signal: stop.signal })).json(); } finally { clearTimeout(t); }
 }
-const dns = (name, type, ms) => ask('https://dns.google/resolve?name=' + enc(name) + '&type=' + type, ms).then(r => (r.Answer || []).map(a => String(a.data)));
+// 0 is an answer and 3 means there is no such name. Any other status means that nobody could say
+const dns = (name, type, ms) => ask('https://dns.google/resolve?name=' + enc(name) + '&type=' + type, ms).then(r => { if (r.Status && r.Status !== 3) throw new Error('no answer'); return (r.Answer || []).map(a => String(a.data)); });
 const isAddress = v => /^\d+\.\d+\.\d+\.\d+$/.test(v);
 const quiet = async (work, or) => { try { return await work(); } catch { return or; } };
 
 // every question returns rows of [label, value, state], how many answers it counts, and a note where one is needed
 const QUESTIONS = {
   dns: { ask: 'Which records does it publish?', who: 'dns.google', title: 'Records', unit: ['record', 'records'], async run(d) {
-    const rows = [];
-    for (const type of ['A', 'AAAA', 'MX', 'NS', 'TXT', 'SOA', 'CNAME', 'CAA'])
-      for (const v of await quiet(() => dns(d, type), [])) rows.push([type, v, type === 'CAA' || /v=spf1|v=DMARC1/.test(v) ? 'good' : '']);
-    return { rows };
+    const rows = [], types = ['A', 'AAAA', 'MX', 'NS', 'TXT', 'SOA', 'CNAME', 'CAA']; let lost = 0;
+    for (const type of types) {
+      const found = await quiet(() => dns(d, type), null);
+      if (!found) lost++; else for (const v of found) rows.push([type, v, type === 'CAA' || /v=spf1|v=DMARC1/.test(v) ? 'good' : '']);
+    }
+    if (lost === types.length) throw new Error('no answer');
+    return { rows, note: lost ? 'dns.google did not answer for every kind of record, so there may be more.' : '' };
   } },
   sub: { ask: 'Which names have certificates?', who: 'crt.sh', title: 'Names with certificates', unit: ['name', 'names'], async run(d) {
     const found = new Set();
@@ -524,12 +535,14 @@ const QUESTIONS = {
   ip: { ask: 'Where is it hosted?', who: 'ipwho.is', title: 'Hosting', unit: ['answer', 'answers'], async run(d) {
     const rows = []; let ip = d;
     if (!isAddress(d)) { const [first] = await quiet(() => dns(d, 'A'), []); if (first) { ip = first; rows.push(['Resolves to', ip]); } }
-    const r = await quiet(() => ask('https://ipwho.is/' + enc(ip)), {});
-    if (r.success) for (const [k, v] of [['Address', ip === d && r.ip], ['Country', r.country], ['City', r.city], ['Provider', r.connection && r.connection.isp], ['Network', r.connection && r.connection.asn && 'AS' + r.connection.asn]]) if (v) rows.push([k, String(v)]);
-    return { rows };
+    const r = await quiet(() => ask('https://ipwho.is/' + enc(ip)), null);
+    if (!r && !rows.length) throw new Error('no answer');
+    if (r && r.success) for (const [k, v] of [['Address', ip === d && r.ip], ['Country', r.country], ['City', r.city], ['Provider', r.connection && r.connection.isp], ['Network', r.connection && r.connection.asn && 'AS' + r.connection.asn]]) if (v) rows.push([k, String(v)]);
+    return { rows, note: r ? '' : 'ipwho.is did not answer, so the country and the network are missing here.' };
   } },
   sh: { ask: 'Which ports were seen open?', who: 'Shodan InternetDB', title: 'Ports on record', unit: ['answer', 'answers'], async run(d) {
-    const ip = isAddress(d) ? d : (await quiet(() => dns(d, 'A'), []))[0] || d;
+    const ip = isAddress(d) ? d : (await dns(d, 'A'))[0];
+    if (!ip) return { rows: [], note: 'The domain has no address to look up.' };
     const r = await ask('https://internetdb.shodan.io/' + enc(ip)), rows = [];
     if (r.ports && r.ports.length) rows.push(['Ports', r.ports.slice(0, 20).join(', '), 'warn']);
     for (const h of (r.hostnames || []).slice(0, 6)) rows.push(['Host name', h]);
@@ -552,24 +565,29 @@ const QUESTIONS = {
       const r = await fetch('https://' + d, { redirect: 'follow', signal: AbortSignal.timeout(12000) }), rows = [['Status', String(r.status)]];
       for (const h of ['strict-transport-security', 'content-security-policy', 'x-frame-options', 'x-content-type-options', 'referrer-policy', 'permissions-policy', 'x-xss-protection']) { const v = r.headers.get(h); rows.push([h, v ? v.slice(0, 50) : 'Not shown to the browser', v ? 'good' : '']); }
       return { rows, note, word: rows.filter(r => r[2]).length + ' of 7 shown' };
-    } catch { return { rows: [], word: 'Not readable', note: 'The site does not let other pages read its answer, which is usual. The command line tool reads the headers.' }; }
+    } catch { return { rows: [], unread: true, word: 'Not readable', note: 'The site does not let other pages read its answer, which is usual. The command line tool reads the headers.' }; }
   } },
 };
 const say = s => (s = String(s || ''), s.charAt(0).toUpperCase() + s.slice(1));
 
 async function mail(d) {
-  const rows = []; let there = 0;
-  const mx = await quiet(() => dns(d, 'MX'), []);
-  if (mx.length) { there++; for (const v of mx) rows.push(['Mail server', v]); } else rows.push(['Mail server', 'None found', 'warn']);
-  const spf = (await quiet(() => dns(d, 'TXT'), [])).filter(v => v.includes('v=spf1'));
-  if (spf.length) { there++; for (const v of spf) rows.push(['SPF', v, 'good']); } else rows.push(['SPF', 'None found', 'bad']);
-  const dmarc = (await quiet(() => dns('_dmarc.' + d, 'TXT'), [])).filter(v => v.includes('v=DMARC1')), watching = dmarc.some(v => /[;\s]p=none/i.test(v));
-  if (dmarc.length) { there++; for (const v of dmarc) rows.push(['DMARC', v, watching ? 'warn' : 'good']); } else rows.push(['DMARC', 'None found', 'bad']);
-  const keys = [];
-  for (const s of ['default', 'google', 'selector1', 'selector2', 'k1', 'mail', 'dkim', 's1', 's2', 'mandrill']) if ((await quiet(() => dns(s + '._domainkey.' + d, 'TXT', 8000), [])).length) keys.push(s);
-  if (keys.length) { there++; rows.push(['DKIM', 'Found under ' + keys.join(', '), 'good']); } else rows.push(['DKIM', 'None of 10 usual names answered', 'warn']);
-  rows.push(['In place', there + ' of 4', there === 4 ? 'good' : there < 2 ? 'bad' : 'warn']);
-  return { rows, word: there + ' of 4', note: watching ? 'DMARC here is set to p=none: it reports forged mail and does not stop it.' : '' };
+  const rows = []; let there = 0, lost = 0;
+  // null when dns.google did not answer, which is not the same as no record
+  const seek = (name, type, has, ms) => quiet(async () => (await dns(name, type, ms)).filter(v => v.includes(has)), null);
+  const put = (label, found, good, none) => {
+    if (!found) { lost++; rows.push([label, 'No answer']); } else if (!found.length) rows.push([label, 'None found', none]);
+    else { there++; for (const v of found) rows.push([label, v, good]); }
+  };
+  put('Mail server', await seek(d, 'MX', ''), '', 'warn');
+  put('SPF', await seek(d, 'TXT', 'v=spf1'), 'good', 'bad');
+  const dmarc = await seek('_dmarc.' + d, 'TXT', 'v=DMARC1'), watching = (dmarc || []).some(v => /[;\s]p=none/i.test(v));
+  put('DMARC', dmarc, watching ? 'warn' : 'good', 'bad');
+  const keys = []; let heard = 0;
+  for (const s of ['default', 'google', 'selector1', 'selector2', 'k1', 'mail', 'dkim', 's1', 's2', 'mandrill']) { const key = await seek(s + '._domainkey.' + d, 'TXT', '', 8000); if (key) heard++; if (key && key.length) keys.push(s); }
+  if (keys.length) put('DKIM', ['Found under ' + keys.join(', ')], 'good'); else if (heard) rows.push(['DKIM', 'None of 10 usual names answered', 'warn']); else put('DKIM', null);
+  if (lost === 4) throw new Error('no answer');
+  rows.push(['In place', there + ' of 4', there === 4 ? 'good' : lost ? '' : there < 2 ? 'bad' : 'warn']);
+  return { rows, word: there + ' of 4', note: [watching && 'DMARC here is set to p=none: it reports forged mail and does not stop it.', lost && 'dns.google did not answer every question, so more may be in place than is counted here.'].filter(Boolean).join(' ') };
 }
 
 /* showing the answers */
@@ -618,10 +636,10 @@ $('#scan').addEventListener('submit', async e => {
   for (const id of picked) {
     const q = QUESTIONS[id]; mark(id, 'Asking');
     const r = await quiet(() => q.run(d), { failed: true });
-    mark(id, amount(q, r)); if (!r.failed) answered++;
+    mark(id, amount(q, r)); if (!r.failed && !r.unread) answered++;
     $('#answers').append(card(q.title, q.who, r));
   }
-  said.textContent = answered + ' of ' + picked.length + ' questions about ' + d + ' were answered.';
+  said.textContent = answered + ' of ' + picked.length + (picked.length === 1 ? ' question' : ' questions') + ' about ' + d + (answered === 1 ? ' was answered.' : ' were answered.');
   button.disabled = false; button.textContent = 'Check';
 });
 
@@ -633,13 +651,13 @@ function frame(box, sources, word) {
   const show = i => { [...tabs.children].forEach((b, n) => b.setAttribute('aria-selected', n === i)); link.href = view.src = sources[i][1]; };
   sources.forEach(([name], i) => { const b = make('button', { type: 'button', textContent: name, onclick: () => show(i) }); b.setAttribute('role', 'tab'); tabs.append(b); });
   show(0);
-  box.replaceChildren(tabs, make('p', {}, 'Results for ' + word + '. If the frame stays empty, ', link, '.'), view);
+  box.replaceChildren(tabs, make('p', {}, 'Results for ', make('bdi', { textContent: word }), '. If the frame stays empty, ', link, '.'), view);
 }
 const searx = (q, more = '') => 'https://searx.be/search?q=' + enc(q) + more;
 const open = url => window.open(url, '_blank', 'noopener,noreferrer');
 const DORKS = d => [
   ['Documents', `site:${d} filetype:pdf OR filetype:doc OR filetype:xls OR filetype:ppt`],
-  ['Sign in pages', `site:${d} inurl:login OR inurl:signin OR inurl:admin`],
+  ['Sign-in pages', `site:${d} inurl:login OR inurl:signin OR inurl:admin`],
   ['Settings files', `site:${d} filetype:env OR filetype:yml OR filetype:conf OR filetype:cfg`],
   ['Database files', `site:${d} filetype:sql OR filetype:db OR filetype:bak`],
   ['Error messages', `site:${d} "error" OR "warning" OR "fatal" OR "exception"`],
@@ -705,14 +723,14 @@ $('[data-also="addresses"]').onclick = e => {
 /* cases and indicators */
 const KINDS = { domain: 'Domain', ip: 'Address', hash: 'Hash', email: 'Email', url: 'Link', cve: 'CVE' };
 const CASES = [
-  ['Fake sign in pages that imitate a bank', 'Critical, opened 8 March', [['domain', 'kw-bank-login.example', 'Phishing page'], ['domain', 'demobank-a-secure-update.example', 'Phishing page'], ['domain', 'demobank-b-verify.example', 'Phishing page'], ['ip', '192.0.2.34', 'Hosts the pages'], ['ip', '198.51.100.142', 'Hosts the pages'], ['hash', 'a3f2b8c1d4e5f678', 'Phishing kit']]],
-  ['Pages that ask for one time codes in Arabic', 'High, opened 5 March', [['domain', 'demotel-a-rewards.example', 'Suspicious'], ['domain', 'central-bank-notice.example', 'Receives the codes'], ['hash', 'b7d4e2f1a3c50689', 'Dropper']]],
+  ['Fake sign-in pages that imitate a bank', 'Critical, opened 8 March', [['domain', 'kw-bank-login.example', 'Phishing page'], ['domain', 'demobank-a-secure-update.example', 'Phishing page'], ['domain', 'demobank-b-verify.example', 'Phishing page'], ['ip', '192.0.2.34', 'Hosts the pages'], ['ip', '198.51.100.142', 'Hosts the pages'], ['hash', 'a3f2b8c1d4e5f678', 'Phishing kit']]],
+  ['Pages that ask for one-time codes in Arabic', 'High, opened 5 March', [['domain', 'demotel-a-rewards.example', 'Suspicious'], ['domain', 'central-bank-notice.example', 'Receives the codes'], ['hash', 'b7d4e2f1a3c50689', 'Dropper']]],
   ['What a search of our own names turned up', 'Medium, opened 1 March', [['ip', '203.0.113.89', 'Looks around'], ['ip', '203.0.113.67', 'Scans ports'], ['hash', 'c9e1d3f5b7a20486', 'Web shell']]],
 ];
 const added = [];
 function cases() {
   const list = [...(added.length ? [['Added by you', added.length + (added.length === 1 ? ' indicator' : ' indicators'), added]] : []), ...CASES];
-  $('#cases').replaceChildren(...list.map(([title, level, rows]) => make('section', { className: 'card' }, make('h2', {}, title, make('span', { textContent: level })), make('dl', {}, ...rows.map(([k, v, what]) => make('div', {}, make('dt', { textContent: KINDS[k] }), make('dd', {}, v, ...(what ? [make('span', { className: 'dim', textContent: ', ' + what.toLowerCase() })] : []))))))));
+  $('#cases').replaceChildren(...list.map(([title, level, rows]) => make('section', { className: 'card' }, make('h2', {}, title, make('span', { textContent: level })), make('dl', {}, ...rows.map(([k, v, what]) => make('div', {}, make('dt', { textContent: KINDS[k] }), make('dd', {}, make('bdi', { textContent: v }), ...(what ? [make('span', { className: 'dim', textContent: ', ' + what.toLowerCase() })] : []))))))));
 }
 $('#keep').addEventListener('submit', e => { e.preventDefault(); const v = $('#value').value.trim(); if (!v) { $('#value').focus(); return; } added.unshift([$('#kind').value, v, '']); $('#value').value = ''; cases(); });
 cases();
@@ -726,16 +744,19 @@ $('#stream').addEventListener('submit', e => {
   if (feed && feed.readyState < 2) { feed.close(); return; }
   const words = $('#words').value.toLowerCase().split(',').map(w => w.trim()).filter(Boolean);
   if (!words.length) { $('#words').focus(); return; }
-  $('#feed').replaceChildren(); state.textContent = 'Connecting'; button.textContent = 'Stop';
+  const tell = text => $('#feed').replaceChildren(make('li', {}, make('p', { textContent: text })));
+  seen = matched = marked = 0; for (const id of ['seen', 'matched', 'marked']) $('#' + id).textContent = 0;
+  tell('Nothing with your words yet.'); state.textContent = 'Connecting'; button.textContent = 'Stop';
   let was = false;
   try { feed = new WebSocket('wss://certstream.calidog.io/'); } catch { state.textContent = 'No answer'; button.textContent = 'Start'; return; }
   feed.onopen = () => { was = true; state.textContent = 'Connected'; };
-  feed.onclose = () => { state.textContent = was ? 'Stopped' : 'No answer'; button.textContent = 'Start'; };
+  feed.onclose = () => { state.textContent = was ? 'Stopped' : 'No answer'; button.textContent = 'Start'; if (!was) tell('The feed did not answer. It is run by others and is sometimes down.'); };
   feed.onmessage = m => {
     let c; try { const d = JSON.parse(m.data); if (d.message_type !== 'certificate_update') return; c = d.data.leaf_cert; } catch { return; }
     $('#seen').textContent = ++seen;
     const name = (c.subject && c.subject.CN) || '', alt = c.extensions && c.extensions.subjectAltName, all = (name + ' ' + (Array.isArray(alt) ? alt.join(' ') : alt || '')).toLowerCase();
     if (!words.some(w => all.includes(w))) return;
+    if (!matched) $('#feed').replaceChildren();
     $('#matched').textContent = ++matched;
     const odd = SIGNS.some(s => all.includes(s)); if (odd) $('#marked').textContent = ++marked;
     $('#feed').prepend(make('li', {}, make('span', { textContent: new Date().toLocaleTimeString('en-GB') }), make('b', { className: odd ? 'warn' : '', textContent: name || all.trim().split(' ')[0] }), make('span', { textContent: (c.issuer && c.issuer.O) || '' })));

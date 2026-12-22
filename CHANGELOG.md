@@ -7,8 +7,9 @@
 - Results say what the browser really learned: a site that answers is no longer called a likely profile, and a header the browser cannot see is no longer called missing.
 - Archived pages, code on GitHub and the Bitcoin address had buttons with nothing behind them. They now open the public site for what you type.
 - The page for API keys is gone, because no module used a key. Keys saved by an older version can be removed under "Who is asked".
-- Made up cases use reserved addresses and `.example` names only.
-- The HTML report of the command line is plain and prints well, and what a target publishes is escaped in it.
+- Made-up cases use reserved addresses and `.example` names only.
+- The HTML report of the command line is plain and prints well, names its findings in words, and what a target publishes is escaped in it.
+- A service that does not answer is no longer shown as a record that is not there, so a domain is not said to have no SPF or DMARC because dns.google was silent.
 - The command line carries the number of the page, 3.0.0. It still said 2.0.0, and wrote that in its reports.
 - `-v` shows each question and what came back, also when nothing did. It did nothing before.
 - `--timeout` holds for web pages and services too, not only for the certificate.

@@ -86,6 +86,11 @@ def detail(msg):
         print(f"  {Colors.D}       {msg}{Colors.N}")
 
 
+def many(n, one, more):
+    """1 record, 2 records."""
+    return f"{n} {one if n == 1 else more}"
+
+
 def reason(error):
     """The first line of an error, or its name when it says nothing."""
     text = str(error).strip()
@@ -113,7 +118,7 @@ def ask_dns(name, rtype):
     except Exception as e:
         detail(f"DNS {rtype} {name}: {reason(e)}")
         raise
-    detail(f"DNS {rtype} {name}: {len(answers)} records")
+    detail(f"DNS {rtype} {name}: {many(len(answers), 'record', 'records')}")
     return answers
 
 
@@ -190,14 +195,14 @@ class DomainIntel:
         if resp_robots and resp_robots.status_code == 200:
             disallowed = re.findall(r"Disallow:\s*(.+)", resp_robots.text)
             results["findings"]["robots_disallowed"] = disallowed[:20]
-            log(f"Robots.txt: {len(disallowed)} paths kept from search engines", "data")
+            log(f"Robots.txt: {many(len(disallowed), 'path', 'paths')} kept from search engines", "data")
 
         # Sitemap
         resp_sitemap = safe_request(f"https://{target}/sitemap.xml")
         if resp_sitemap and resp_sitemap.status_code == 200:
             urls = re.findall(r"<loc>(.*?)</loc>", resp_sitemap.text)
             results["findings"]["sitemap_urls"] = len(urls)
-            log(f"Sitemap: {len(urls)} pages listed", "data")
+            log(f"Sitemap: {many(len(urls), 'page', 'pages')} listed", "data")
 
         return results
 
@@ -250,7 +255,7 @@ class SSLAnalysis:
                         days_left = (expiry - datetime.datetime.utcnow()).days
                         results["findings"]["days_until_expiry"] = days_left
                         level = "pass" if days_left > 30 else "warn" if days_left > 7 else "fail"
-                        log(f"Certificate expires in {days_left} days", level)
+                        log(f"Certificate expires in {many(days_left, 'day', 'days')}", level)
                     except Exception:
                         pass
 
@@ -442,7 +447,7 @@ class EmailIntel:
                 elif "barracuda" in mx_str:
                     provider = "Barracuda"
                 else:
-                    provider = "Custom / Self-hosted"
+                    provider = "Another provider, or a server of its own"
                 results["findings"]["email_provider"] = provider
                 log(f"Mail provider: {provider}", "data")
             except Exception:
@@ -471,9 +476,12 @@ class EmailIntel:
                         policy = re.search(r"p=(\w+)", txt)
                         if policy:
                             log(f"DMARC policy: {policy.group(1)}", "data")
-            except Exception:
+            except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
                 results["findings"]["dmarc"] = None
                 log("DMARC: none", "warn")
+            except Exception:
+                results["findings"]["dmarc"] = "DNS did not answer"
+                log("DMARC: DNS did not answer", "warn")
 
         # DKIM (common selectors)
         if HAS_DNS:
@@ -631,7 +639,7 @@ class SocialDiscovery:
 
     PLATFORMS = {
         "GitHub": "https://github.com/{user}",
-        "Twitter/X": "https://x.com/{user}",
+        "X": "https://x.com/{user}",
         "Instagram": "https://www.instagram.com/{user}/",
         "LinkedIn": "https://www.linkedin.com/in/{user}/",
         "Reddit": "https://www.reddit.com/user/{user}",
@@ -643,7 +651,7 @@ class SocialDiscovery:
         "Keybase": "https://keybase.io/{user}",
         "HackerOne": "https://hackerone.com/{user}",
         "Bugcrowd": "https://bugcrowd.com/{user}",
-        "Dev.to": "https://dev.to/{user}",
+        "DEV": "https://dev.to/{user}",
         "Mastodon": "https://mastodon.social/@{user}",
     }
 
@@ -716,6 +724,46 @@ class Reporter:
         log(f"Report saved: {path}", "pass")
         return str(path)
 
+    # What the HTML report calls a module or a finding. The JSON and the CSV keep the names on the left.
+    NAMES = {
+        "domain_intel": "Domain", "ssl_analysis": "Certificate", "subdomain_enum": "Subdomains", "ip_intel": "Address",
+        "email_intel": "Mail", "tech_fingerprint": "Software behind the page", "port_scanner": "Ports", "social_discovery": "User name",
+        "whois": "WHOIS", "org": "Organization", "http_headers": "Web headers", "http_status": "Answer of the site",
+        "http_redirect_chain": "Redirects on the way", "security_score": "Security headers present, percent",
+        "robots_disallowed": "Paths kept from search engines", "sitemap_urls": "Pages in the sitemap",
+        "subject_cn": "Issued to", "issuer_cn": "Issued by", "issuer_org": "Issuer", "not_before": "Valid from", "not_after": "Valid until",
+        "san": "Names on it", "days_until_expiry": "Days left", "count": "How many", "resolved_ip": "Resolves to", "ip_version": "IP version",
+        "is_global": "Reachable from the internet", "reverse_dns": "Reverse DNS", "geolocation": "Location", "regionName": "Region",
+        "zip": "Postal code", "lat": "Latitude", "lon": "Longitude", "isp": "Provider", "as": "Network", "query": "Address",
+        "mx_records": "Mail servers", "email_provider": "Mail provider", "spf": "SPF", "dmarc": "DMARC", "dkim_selectors": "DKIM found under",
+        "total_open": "Open", "total_scanned": "Tried", "platforms_checked": "Sites asked", "profiles_found": "Sites with a page",
+    }
+
+    @staticmethod
+    def _name(key):
+        """The name of a finding in words: dns_mx is DNS MX, open_ports is Open ports."""
+        key = str(key)
+        if key in Reporter.NAMES:
+            return Reporter.NAMES[key]
+        if key.startswith("dns_"):
+            return key.replace("_", " ").upper()
+        return key.replace("_", " ").capitalize() if key.islower() else key
+
+    @staticmethod
+    def _plain(value, inside=False):
+        """A value as a person would write it. A list has one thing on a line, or commas when it is inside another."""
+        if value is None or value == "" or value == [] or value == {}:
+            return "none" if inside else "None found"
+        if isinstance(value, bool):
+            return "Yes" if value else "No"
+        if isinstance(value, dict) and not inside:
+            return "\n".join(f"{Reporter._name(k)}: {Reporter._plain(v, True)}" for k, v in value.items())
+        if isinstance(value, dict):
+            value = list(value.values())
+        if isinstance(value, (list, tuple, set)):
+            return (", " if inside else "\n").join(Reporter._plain(v, True) for v in value)
+        return str(value)
+
     @staticmethod
     def _write_html(data, path):
         esc = html.escape
@@ -723,9 +771,9 @@ class Reporter:
         for mod in data.get("modules", []):
             rows = ""
             for key, value in mod.get("findings", {}).items():
-                text = json.dumps(value, default=str, indent=1, ensure_ascii=False)[:500]
-                rows += f"<tr><th>{esc(str(key))}</th><td>{esc(text)}</td></tr>\n"
-            parts += f"<h2>{esc(str(mod.get('module', '')))}</h2>\n<table>{rows}</table>\n"
+                text = Reporter._plain(value)
+                rows += f"<tr><th>{esc(Reporter._name(key))}</th><td>{esc(text[:500] + ' …' if len(text) > 500 else text)}</td></tr>\n"
+            parts += f"<h2>{esc(Reporter._name(mod.get('module', '')))}</h2>\n<table>{rows}</table>\n"
 
         when = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
         target = esc(str(data.get("target", "")))
@@ -744,11 +792,12 @@ table {{ width: 100%; border-collapse: collapse; }}
 th, td {{ padding: 8px 16px 8px 0; border-top: 1px solid #ddd3e8; text-align: left; vertical-align: top; }}
 th {{ width: 220px; font-weight: 600; }}
 td {{ white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace; }}
+@media (max-width: 600px) {{ th, td {{ display: block; width: auto; }} td {{ padding-top: 0; border: 0; }} }}
 </style>
 </head>
 <body>
 <h1>{target}</h1>
-<p>Written by PublicEye {VERSION} on {when}. Long values are cut here and are whole in the JSON file.</p>
+<p>Written by PublicEye {VERSION} on {when}. Long values are cut here, and a JSON or CSV report has them whole.</p>
 {parts}<p>What public sources say can be old or wrong, so check a finding before you act on it.</p>
 </body>
 </html>

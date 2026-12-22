@@ -33,7 +33,7 @@ These modules show their answer on the page:
 
 These ones open a search on another site, in a frame or a new tab: social media, Telegram, dark web mentions, 14 search queries for a domain, archived pages, code on GitHub, a Bitcoin address, images and a phone number.
 
-The page of cases and indicators holds three made up cases, labeled as demo data, and keeps what you add until you close it.
+The page of cases and indicators holds three made-up cases, labeled as demo data, and keeps what you add until you close it.
 
 ## The command line
 

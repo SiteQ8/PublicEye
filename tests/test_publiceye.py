@@ -77,6 +77,25 @@ def test_verbose_shows_a_name_without_records(capsys, monkeypatch):
     assert 'DNS MX nobody.example: NXDOMAIN' in out and 'DNS TXT _dmarc.nobody.example: NXDOMAIN' in out
 
 
+def test_silent_dns_is_not_a_missing_record(monkeypatch):
+    dns = pytest.importorskip('dns.resolver')
+
+    def silent(*args):
+        raise OSError('no answer')
+
+    monkeypatch.setattr(dns, 'resolve', silent)
+    assert publiceye.EmailIntel.run('example.com')['findings']['dmarc'] == 'DNS did not answer'
+
+
+def test_the_html_report_is_in_words(tmp_path):
+    page = tmp_path / 'report.html'
+    found = {'mx_records': [(10, 'mail.example.com')], 'dmarc': None, 'dkim_selectors': []}
+    publiceye.Reporter._write_html({'target': 'example.com', 'modules': [{'module': 'email_intel', 'findings': found}]}, page)
+    text = page.read_text(encoding='utf-8')
+    assert '<h2>Mail</h2>' in text and '10, mail.example.com' in text and 'None found' in text
+    assert 'email_intel' not in text and 'null' not in text
+
+
 def test_the_timeout_holds_for_web_requests(site, monkeypatch):
     monkeypatch.setitem(publiceye.CONFIG, 'timeout', 0.3)
     assert publiceye.safe_request(f'http://{site}/slow') is None
