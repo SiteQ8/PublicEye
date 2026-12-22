@@ -1,152 +1,115 @@
-<div align="center">
+<!-- logo -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
+    <img src="docs/about/logo.svg" height="84" alt="PublicEye">
+  </picture>
+</p>
+<!-- /logo -->
 
-<img src="docs/screenshots/logo-PEye.png" width="30%" alt="PublicEye: OSINT Intelligence Platform"/>
+# PublicEye
 
-<br>
+PublicEye asks public services about a domain, an address or a name, and puts the answers in one place: DNS records, names with certificates, hosting, ports on record, mail protection and registration. You see your organization the way a stranger does.
 
-[![Version](https://img.shields.io/badge/version-3.0-f0a500?style=flat-square)]()
-[![License](https://img.shields.io/badge/license-MIT-f0a500?style=flat-square)](LICENSE)
-[![Modules](https://img.shields.io/badge/modules-20-f0a500?style=flat-square)]()
-[![Python](https://img.shields.io/badge/Python-3.8+-f0a500?style=flat-square&logo=python&logoColor=white)]()
+There are two parts. [The page](https://siteq8.github.io/PublicEye/) runs in the browser and has no server behind it. `publiceye.py` runs on the command line, reads more, and writes a report.
 
-**OSINT Intelligence Platform**
+<a href="https://siteq8.github.io/PublicEye/"><img src="docs/about/shot-en.webp" width="820" alt="The domain check: seven questions with the service that answers each one, and below them the answers for a sample domain"></a>
 
-[Live Platform](https://siteq8.github.io/PublicEye) · [Features](#-live-api-modules) · [Quick Start](#-quick-start) · [Release](https://github.com/SiteQ8/PublicEye/releases/tag/v3.0.0)
+Use it only on systems you own or have written permission to test, and look people up only for lawful, defensive work.
 
-</div>
+## The page
 
----
+Open [siteq8.github.io/PublicEye](https://siteq8.github.io/PublicEye/), or `docs/index.html` from a clone. The account on the first screen is already filled in; it opens the page and protects nothing.
 
-## What is PublicEye
+These modules show their answer on the page:
 
-PublicEye is a full-featured OSINT intelligence platform that performs live scans using real public APIs, with results displayed instantly inline, without redirecting users outside the platform.
+| Module | Who answers | What you learn |
+|---|---|---|
+| Domain check | dns.google, crt.sh, ipwho.is, internetdb.shodan.io, rdap.org, and the site itself for its headers | Records, names with certificates, hosting, ports seen open, mail protection, registration |
+| Ports on record | internetdb.shodan.io | Ports, host names, known faults and products of one address, with no key |
+| Mail protection | dns.google | Mail servers, SPF, DMARC, and DKIM under 10 usual names |
+| User name | The 20 sites themselves | The address a user name would have on each site, and whether the site answered |
+| New certificates | certstream.calidog.io | Certificates as they are issued, filtered by your words |
 
-It’s designed for analysts, investigators, and security teams who require real-time intelligence capabilities.
+These ones open a search on another site, in a frame or a new tab: social media, Telegram, dark web mentions, 14 search queries for a domain, archived pages, code on GitHub, a Bitcoin address, images and a phone number.
 
-## Demo data
+The page of cases and indicators holds three made up cases, labeled as demo data, and keeps what you add until you close it.
 
-The Investigations and IOC Manager pages, and the IOC and case counters on the dashboard, show hardcoded samples; the scan and lookup modules return live results. Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.
+## The command line
 
----
-
-## Screenshots
-
-<div align="center">
-
-### Login
-
-<img src="docs/screenshots/login.svg" width="50%" alt="Login"/>
-
-### Dashboard: Intelligence Overview
-
-<img src="docs/screenshots/dashboard.svg" width="100%" alt="Dashboard"/>
-
-### Domain Scan: Live Results from sans.org
-
-<img src="docs/screenshots/scan.svg" width="100%" alt="Scan Results"/>
-
-</div>
-
----
-
-## Live API Modules
-
-Every result is real data from public APIs, queried in real-time.
-
-| Module | API Source | What It Does |
-|--------|-----------|--------------|
-| **DNS Records** | dns.google | A, AAAA, MX, NS, TXT, SOA, CNAME, CAA with SPF/DMARC flagging |
-| **Subdomains** | crt.sh | Certificate Transparency: all unique subdomains from every cert ever issued |
-| **IP & Geolocation** | ipwho.is | Country, city, ISP, ASN, coordinates with flag emoji |
-| **Shodan InternetDB** | internetdb.shodan.io | Open ports, hostnames, CPEs, CVEs, no API key needed |
-| **Email Security** | dns.google | MX, SPF, DMARC, 10 DKIM selectors, STRONG/MODERATE/WEAK score |
-| **WHOIS / RDAP** | rdap.org | Registration dates, status, nameservers, registrar entities |
-| **Crypto Tracker** | blockchain.info | Bitcoin balance, TX count, recent transactions with links |
-| **Wayback Machine** | archive.org | Check archived snapshots, link to full calendar |
-| **GitHub Code Search** | api.github.com | Repository search with stars, language, description |
-| **CertStream** | certstream.calidog.io | Real-time WebSocket certificate monitoring with brand filter |
-| **Username Probing** | Direct HTTP | Probes 20 platforms live, shows LIKELY EXISTS / CHECK MANUALLY |
-
----
-
-## Inline Search Modules
-
-Results load inside PublicEye, no external tabs, no context switching.
-
-| Module | Method | What It Does |
-|--------|--------|--------------|
-| **Telegram OSINT** | iframe (TGStat, Lyzem) | Channel/group search with switchable source tabs |
-| **Dark Web** | iframe (SearX.be) | Dark web references + leak searches |
-| **Social Media** | iframe (SearX, Phonebook.cz) | Social media intel with 3 source tabs |
-| **Google Dorks** | Generator + iframe | 14 auto-generated dorks with Run ▶ button |
-| **Phone Lookup** | iframe (SearX.be) | Phone number intelligence search |
-| **Email Discovery** | iframe (Phonebook.cz) | Email address discovery |
-| **Image OSINT** | iframe (SearX.be) | Image intelligence search |
-
----
-
-## Intelligence Features
-
-| Feature | Description |
-|---------|-------------|
-| **Dashboard** | 5 live metrics, OSINT capabilities table, threat level, quick actions |
-| **Investigations** | Case management with INV IDs, priorities, IOC counts |
-| **IOC Manager** | 12 preloaded indicators: add custom IOCs (domain/ip/hash/email/url/cve) |
-| **Threat Feeds** | 6 sources: CISA ICS-CERT, AlienVault OTX, URLhaus, PhishTank, MalwareBazaar, FS-ISAC |
-| **Reports** | JSON, HTML, CSV, STIX/TAXII export formats |
-| **API Keys** | Optional: Shodan, VirusTotal, Hunter.io, SecurityTrails, AbuseIPDB |
-| **Settings** | Scan engine, CertStream, platform preferences |
-
----
-
-## Quick Start
-
-### Online
-
-**[https://siteq8.github.io/PublicEye](https://siteq8.github.io/PublicEye)**
-
-Login: `admin` / `Eye@2025`
-
-### Local
+It needs Python 3.8 or later.
 
 ```bash
 git clone https://github.com/SiteQ8/PublicEye.git
-open PublicEye/docs/index.html
+cd PublicEye
+pip install -r requirements.txt
+python3 publiceye.py -t example.com -m domain
 ```
 
-### Python CLI
+| Module | What it does | Touches the target |
+|---|---|---|
+| `domain` | DNS records, WHOIS, web headers with seven security headers counted, robots.txt and sitemap | Yes, its website |
+| `ssl` | The certificate, its names, the protocol and the days left | Yes |
+| `subdomains` | Names from crt.sh, then 80 common names tried in DNS | DNS only |
+| `ip` | Reverse DNS, country and network from ip-api.com | No |
+| `email` | Mail servers, provider, SPF, DMARC and 10 DKIM names | DNS only |
+| `tech` | 24 signs of the software behind a page | Yes, its website |
+| `ports` | Tries 23 common TCP ports | Yes |
+| `social` | Asks 15 sites whether a user name has a page | No |
+| `full` | Every module that suits the target | Yes, for a domain or an address |
 
-```bash
-pip install requests
-python3 publiceye.py -t sans.org -m all -o html
-```
+Several modules can be named with commas between them: `-m domain,ssl,email`. Other options: `-o json`, `csv` or `html` for the report, `--threads` and `--timeout`. Reports are written to `publiceye_reports/`, always with an HTML copy.
 
----
+## Limits
 
-## Architecture
+- What you type on the page goes from your browser to the services in the tables, and they see your address and your question. The page called "Who is asked" lists them all.
+- A browser cannot read the headers of most sites, and cannot tell a missing profile from a real one. The page says so where it matters; the command line reads the headers.
+- The ports come from the last time Shodan looked, so a port on record may be closed today.
+- DKIM is looked for under usual names only, so "none answered" is not proof that there is none.
+- Search sites sometimes refuse to be shown in a frame. Each result has a link that opens it in a new tab.
 
-**Self-contained**, zero server, zero build step, zero dependencies.  
-Secure, client-side architecture with sandboxed execution.  
-🚀 Tier 2 & 3 coming soon: enhanced features, integrations, and advanced security.
-20 sidebar pages organized into 5 sections:
+<!-- about -->
+## The author and the book
 
-- **Intelligence:** Dashboard, Investigations, IOC Manager
-- **Collection:** Domain Recon, Shodan, Email OSINT, Username
-- **Social & Dark Web:** Social Media, Telegram, Dark Web
-- **Advanced:** Crypto, Google Dorks, Wayback, Code Search, Image, Phone
-- **Monitoring:** CertStream (live WebSocket), Threat Feeds
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-**Design:** Dark OSINT theme, JetBrains Mono + Outfit fonts, gold `#F0A500` accent on near-black `#07080A`, CRT scanline overlay, login with demo credentials.
+PublicEye is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
----
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When one of these services closes or changes its answers, the question is corrected in the tool, and what the network chapters say about mail and domain names is checked against it. It adds:
+
+- A check of mail protection: whether a domain publishes SPF, DMARC and DKIM, and whether its policy stops a forged message or only reports it (chapter 8, Network and Cloud Security, Residency and Sovereignty)
+- Fourteen search queries to try on your own domain, which show the files that have slipped out to search engines (chapter 10, Data Protection and Privacy Engineering)
+- What an attacker sees before touching a single server: ports already on record and names left behind in certificates (chapter 20, Offensive Security and Assurance)
+
+The [About page](https://siteq8.github.io/PublicEye/about/) shows where each of these lands in the book.
+
+<br clear="both">
+
+<div dir="rtl">
+
+## عن الأداة والكتاب
+
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+
+صفحة وأمر بلغة بايثون يسألان الخدمات العلنية عن نطاق أو عنوان أو اسم، ويضعان الأجوبة في مكان واحد، فترى جهتك كما يراها الغريب.
+
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+
+حين تتوقف خدمة من هذه الخدمات أو تتغير أجوبتها يعدل السؤال في الأداة، ثم يراجع عليه ما يقوله فصل الشبكات عن البريد وأسماء النطاقات.
+
+- ما يراه المهاجم قبل أن يلمس خادما واحدا، من منافذ رصدت من قبل وأسماء بقيت في الشهادات (الفصل 2، التهديدات والمهاجمون)
+- فحص حماية البريد: هل ينشر النطاق سجلات SPF وDMARC وDKIM، وهل تمنع سياسته الرسالة المزورة أم تكتفي بالتبليغ عنها (الفصل 7، أمن الشبكات)
+- 14 عبارة بحث يجربها القارئ على نطاق جهته، فيرى الملفات التي تسربت منها إلى محركات البحث (الفصل 11، أمن البيانات والخصوصية)
+
+في [صفحة عن الأداة](https://siteq8.github.io/PublicEye/about/ar/) موضع كل إضافة من فصول الكتاب.
+
+<br clear="both">
+
+</div>
+<!-- /about -->
 
 ## License
 
 MIT, see [LICENSE](LICENSE).
-
----
-
-<div align="center">
-  <sub>PublicEye v3.0, OSINT Intelligence Platform</sub><br>
-  <sub><a href="https://github.com/SiteQ8">@SiteQ8</a>, Ali AlEnezi</sub>
-</div>

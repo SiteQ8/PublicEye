@@ -1,459 +1,786 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>PublicEye v3.0 — OSINT Intelligence Platform</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23F0A500'/><circle cx='8' cy='8' r='3' fill='%23000'/><circle cx='9' cy='7' r='1' fill='%23F0A500'/></svg>">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PublicEye: what the public record says about a domain</title>
+<meta name="description" content="PublicEye asks public services about a domain, an address or a name, and puts the answers on one page: records, certificates, hosting, open ports, mail protection and registration.">
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#07080A;--bg2:#0D0F12;--bg3:#141720;--s:#1A1D26;--gold:#F0A500;--gd:rgba(240,165,0,.05);--green:#4ADE80;--red:#F87171;--cyan:#22D3EE;--purple:#C084FC;--blue:#60A5FA;--text:#E4E4E7;--text2:#A1A1AA;--text3:#52525B;--bdr:#1E2230;--mono:'JetBrains Mono',monospace;--sans:'Outfit',system-ui,sans-serif}
-body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;display:flex}
-body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.01) 3px,rgba(0,0,0,.01) 6px);pointer-events:none;z-index:9999}
-::selection{background:var(--gold);color:#000}::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:2px}
-/* LOGIN */
-.lx{position:fixed;inset:0;background:var(--bg);z-index:10000;display:flex;align-items:center;justify-content:center}.lx.off{display:none}
-.lc{background:var(--bg2);border:1px solid var(--bdr);border-radius:14px;padding:36px;width:400px;max-width:92vw}
-.lc h1{font-family:var(--mono);font-size:1.3rem;font-weight:800;color:var(--gold);text-align:center;letter-spacing:1px}
-.lc .ls{font-size:.72rem;color:var(--text3);text-align:center;margin:4px 0 20px}
-.lf{margin-bottom:12px}.lf label{display:block;font-size:.65rem;font-weight:600;color:var(--text3);margin-bottom:3px;font-family:var(--mono)}
-.lf input{width:100%;padding:10px 12px;background:var(--bg);border:1.5px solid var(--bdr);border-radius:7px;color:var(--text);font-family:var(--mono);font-size:.82rem;outline:none}.lf input:focus{border-color:var(--gold)}
-.lb2{width:100%;padding:11px;background:var(--gold);color:#000;border:none;border-radius:7px;font-family:var(--mono);font-size:.85rem;font-weight:700;cursor:pointer}.lb2:hover{background:#FFB820}
-.le{color:var(--red);font-size:.68rem;text-align:center;margin-top:6px;min-height:14px;font-family:var(--mono)}
-.ldm{margin-top:14px;padding:10px;background:var(--bg);border:1px solid var(--bdr);border-radius:8px;font-family:var(--mono);font-size:.68rem}
-.ldm b{color:var(--gold);font-size:.52rem;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px}
-.ldm code{cursor:pointer;border:1px solid var(--bdr);padding:1px 6px;border-radius:3px}.ldm code:hover{border-color:var(--gold);color:var(--gold)}
-/* APP */
-.app{display:none;width:100%}.app.on{display:flex}
-/* SIDEBAR */
-.side{width:210px;background:var(--bg2);border-right:1px solid var(--bdr);min-height:100vh;position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow-y:auto}
-.sb{padding:14px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:8px}
-.sb h2{font-family:var(--mono);font-size:.88rem;font-weight:800;color:var(--gold)}.sb span{font-family:var(--mono);font-size:.48rem;color:var(--text3);background:var(--bg3);padding:2px 5px;border-radius:3px}
-.ss{padding:12px 12px 3px;font-family:var(--mono);font-size:.45rem;color:var(--text3);text-transform:uppercase;letter-spacing:2px}
-.si{display:flex;align-items:center;gap:7px;padding:5px 12px;margin:1px 5px;border-radius:5px;font-size:.7rem;cursor:pointer;color:var(--text3);transition:all .08s}
-.si:hover{background:var(--s);color:var(--text)}.si.on{background:var(--gd);color:var(--gold);font-weight:600}
-.si svg{width:13px;height:13px;opacity:.5;flex-shrink:0}.si.on svg{opacity:1}
-.si .bd{margin-left:auto;font-family:var(--mono);font-size:.45rem;padding:1px 4px;border-radius:3px}
-.si .bd-g{background:var(--gd);color:var(--gold)}.si .bd-r{background:rgba(248,113,113,.1);color:var(--red)}.si .bd-n{background:rgba(74,222,128,.1);color:var(--green)}
-.sf{margin-top:auto;padding:10px 12px;border-top:1px solid var(--bdr)}
-.sf-u{display:flex;align-items:center;gap:7px;margin-bottom:5px}
-.sf-a{width:24px;height:24px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.55rem;font-weight:700;color:#000}
-.sf-n{font-family:var(--mono);font-size:.65rem}.sf-r{font-size:.5rem;color:var(--text3)}
-.sf-l{font-family:var(--mono);font-size:.48rem;color:var(--text3)}.sf-l a{color:var(--gold);text-decoration:none}
-.sf-o{display:block;margin-top:5px;padding:3px;border:1px solid var(--bdr);border-radius:3px;background:none;font-family:var(--mono);font-size:.5rem;color:var(--text3);cursor:pointer;width:100%;text-align:center}.sf-o:hover{border-color:var(--red);color:var(--red)}
-/* MAIN */
-.wrap{margin-left:210px;flex:1;min-height:100vh}
-.top{background:var(--bg2);border-bottom:1px solid var(--bdr);padding:0 16px;height:40px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
-.top h2{font-size:.85rem;font-weight:700}.top-r{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.52rem;color:var(--text3)}.top-r a{color:var(--gold);text-decoration:none}
-.ld{width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block;animation:bk 2s infinite}@keyframes bk{0%,100%{opacity:1}50%{opacity:.3}}
-.mn{padding:14px 16px 40px}.pg{display:none}.pg.on{display:block}
-/* UI */
-.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-.mg5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
-@media(max-width:900px){.mg,.mg5{grid-template-columns:repeat(2,1fr)}}
-.mc{background:var(--s);border:1px solid var(--bdr);border-radius:7px;padding:12px;position:relative;overflow:hidden}
-.mc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
-.mc.mg{}.mc-g::before{background:var(--gold)}.mc-n::before{background:var(--green)}.mc-r::before{background:var(--red)}.mc-c::before{background:var(--cyan)}.mc-p::before{background:var(--purple)}
-.mv{font-family:var(--mono);font-size:1.4rem;font-weight:800}.ml{font-size:.62rem;color:var(--text3);margin-top:2px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:2fr 1fr;gap:8px}
-@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}}
-.card{background:var(--s);border:1px solid var(--bdr);border-radius:7px;padding:14px;margin-bottom:8px}
-.ct{font-family:var(--mono);font-size:.62rem;font-weight:700;color:var(--gold);margin-bottom:8px;text-transform:uppercase;letter-spacing:.3px}
-.ct em{font-style:normal;background:var(--gd);color:var(--gold);padding:1px 5px;border-radius:3px;font-size:.45rem;margin-left:3px}
-table{width:100%;border-collapse:collapse;font-size:.7rem}th{text-align:left;padding:6px 8px;font-family:var(--mono);font-size:.5rem;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--bdr);background:var(--bg3)}td{padding:6px 8px;border-bottom:1px solid var(--bdr);color:var(--text2)}tr:hover td{background:var(--bg3)}
-.b{display:inline-block;padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:.48rem;font-weight:600}
-.bg{background:rgba(74,222,128,.1);color:var(--green)}.br{background:rgba(248,113,113,.1);color:var(--red)}.bw{background:var(--gd);color:var(--gold)}.bb{background:rgba(96,165,250,.1);color:var(--blue)}.bp{background:rgba(192,132,252,.1);color:var(--purple)}.bc{background:rgba(34,211,238,.1);color:var(--cyan)}
-/* SCAN */
-.sbox{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:16px;margin-bottom:10px}
-.slbl{font-family:var(--mono);font-size:.55rem;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
-.srow{display:flex;gap:5px;margin-bottom:8px}
-.sinp{flex:1;padding:9px 12px;background:var(--bg);border:1.5px solid var(--bdr);border-radius:6px;color:var(--text);font-family:var(--mono);font-size:.8rem;outline:none}.sinp:focus{border-color:var(--gold)}.sinp::placeholder{color:var(--text3)}
-.sbtn{padding:9px 18px;background:var(--gold);color:#000;border:none;border-radius:6px;font-family:var(--mono);font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap}.sbtn:hover{background:#FFB820}.sbtn:disabled{opacity:.5;cursor:not-allowed}
-.mrow{display:flex;gap:3px;flex-wrap:wrap}
-.mchip{padding:3px 8px;border-radius:3px;font-family:var(--mono);font-size:.52rem;font-weight:600;cursor:pointer;border:1.5px solid var(--bdr);background:var(--bg);color:var(--text3);user-select:none}.mchip.on{background:var(--gd);color:var(--gold);border-color:var(--gold)}.mchip:hover:not(.on){border-color:var(--text3)}
-/* CONSOLE */
-.con{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;overflow:hidden;margin-bottom:10px}
-.cb{background:var(--bg3);padding:5px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bdr)}.cb span{font-family:var(--mono);font-size:.48rem;color:var(--text3)}
-.cd{display:flex;gap:3px}.cd i{width:7px;height:7px;border-radius:50%;display:inline-block}
-#C{padding:10px;font-family:var(--mono);font-size:.58rem;line-height:1.8;color:var(--text2);max-height:300px;overflow-y:auto;min-height:35px;white-space:pre-wrap}
-/* RESULTS */
-.rg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}@media(max-width:700px){.rg{grid-template-columns:1fr}}
-.rc{background:var(--s);border:1px solid var(--bdr);border-radius:7px;padding:12px}
-.rct{font-family:var(--mono);font-size:.58rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px}
-.rr{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--bdr);font-size:.62rem;gap:5px}.rr:last-child{border-bottom:none}
-.rk{color:var(--text3);font-family:var(--mono);font-size:.54rem;flex-shrink:0}.rv{color:var(--text);font-family:var(--mono);font-size:.54rem;text-align:right;word-break:break-all;max-width:60%}
-.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--gold)}
-.rl{list-style:none}.rl li{padding:2px 0;font-family:var(--mono);font-size:.55rem;color:var(--text2);border-bottom:1px solid var(--bdr)}.rl li:last-child{border-bottom:none}
-/* LINK GRID */
-.lg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}@media(max-width:700px){.lg{grid-template-columns:repeat(2,1fr)}}
-.lk{display:block;padding:10px;background:var(--bg3);border:1px solid var(--bdr);border-radius:6px;text-decoration:none;transition:border-color .1s}.lk:hover{border-color:var(--gold)}
-.lk-n{font-family:var(--mono);font-size:.7rem;font-weight:600;color:var(--text);margin-bottom:2px}.lk-d{font-size:.58rem;color:var(--text3)}.lk-t{font-family:var(--mono);font-size:.45rem;margin-top:3px}
-/* SETTINGS */
-.sr{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bdr)}.sr:last-child{border-bottom:none}
-.sr .sl{font-size:.78rem;font-weight:500}.sr .sd{font-size:.62rem;color:var(--text3);margin-top:2px}
-.tg{width:36px;height:19px;border-radius:10px;background:var(--bdr);position:relative;cursor:pointer;flex-shrink:0}.tg.on{background:var(--green)}.tg::after{content:'';position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.15s}.tg.on::after{transform:translateX(17px)}
-.ki{width:100%;padding:7px 10px;background:var(--bg);border:1px solid var(--bdr);border-radius:5px;color:var(--text);font-family:var(--mono);font-size:.7rem;outline:none;margin-top:4px}.ki:focus{border-color:var(--gold)}.ki::placeholder{color:var(--text3)}
-/* IOC */
-.ioc{display:flex;align-items:center;gap:6px;padding:5px 8px;background:var(--bg3);border:1px solid var(--bdr);border-radius:4px;margin-bottom:3px;font-family:var(--mono);font-size:.6rem}
-.ioc-t{width:50px;flex-shrink:0;font-weight:600}.ioc-v{flex:1;word-break:break-all}
-.cs-i{display:flex;gap:6px;padding:2px 0;border-bottom:1px solid var(--bdr);font-family:var(--mono);font-size:.55rem}.cs-t{color:var(--text3);flex-shrink:0;width:55px}
-.inv{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg3);border:1px solid var(--bdr);border-radius:6px;margin-bottom:5px;cursor:pointer}.inv:hover{border-color:var(--gold)}
-.inv-id{font-family:var(--mono);font-size:.6rem;color:var(--gold);font-weight:700;width:45px;flex-shrink:0}.inv-t{font-weight:600;font-size:.78rem;flex:1}.inv-m{font-family:var(--mono);font-size:.5rem;color:var(--text3)}
-.ifr{width:100%;height:500px;border:1px solid var(--bdr);border-radius:8px;background:var(--bg2);margin-top:8px}
-.ifr-tabs{display:flex;gap:3px;margin-bottom:6px}.ifr-tab{padding:4px 10px;border-radius:4px;font-family:var(--mono);font-size:.55rem;cursor:pointer;background:var(--bg3);color:var(--text3);border:1px solid var(--bdr)}.ifr-tab.on{background:var(--gd);color:var(--gold);border-color:var(--gold)}
-.probe-ok{color:var(--green)}.probe-fail{color:var(--text3)}.probe-wait{color:var(--gold)}
-.footer{text-align:center;padding:16px;font-family:var(--mono);font-size:.48rem;color:var(--text3)}.footer a{color:var(--gold);text-decoration:none}
-@media(max-width:768px){.side{display:none}.wrap{margin-left:0}}
-</style></head><body>
-<!-- LOGIN -->
-<div class="lx" id="LX"><div class="lc"><h1>PUBLICEYE</h1><div class="ls">OSINT Intelligence Platform v3.0</div>
-<div class="lf"><label>Analyst ID</label><input type="text" id="LU" autocomplete="off"></div>
-<div class="lf"><label>Passphrase</label><input type="password" id="LP"></div>
-<button class="lb2" id="LB">AUTHENTICATE</button><div class="le" id="LE"></div>
-<div class="ldm"><b>Demo</b><code id="FC">admin / Eye@2025</code></div></div></div>
+/* PublicEye: the purple and yellow of its mark, flat */
+@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
+@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
+:root {
+  color-scheme: dark;
+  --bg: #221136; --raised: #2f1a4a; --well: #180b28; --line: #46306a; --edge: #9175bd; --text: #f8f4ff; --dim: #cfc0e6;
+  --accent: #ffd23f; --on-accent: #221136; --good: #8fe3b4; --bad: #ffa3a3; --paper: #fff;
+  --face: 'Alexandria', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { display: flex; flex-direction: column; min-height: 100vh; background: var(--bg); color: var(--text); font: 400 1rem/1.6 var(--face); -webkit-text-size-adjust: 100%; }
+main { flex: 1; }
+h1, h2, p, dl, dd, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1, h2 { font-weight: 600; line-height: 1.3; }
+h1 { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem); letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
+h2 { font-size: 1.125rem; }
+a { color: var(--text); text-decoration-color: var(--edge); text-underline-offset: .28em; }
+a:hover { text-decoration-color: var(--accent); }
+img { display: block; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.wrap { width: min(1240px, 100% - 48px); margin-inline: auto; }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 5; padding: 10px 16px; background: var(--accent); color: var(--on-accent); }
+.skip:focus { top: 12px; }
+.dim { color: var(--dim); }
 
-<!-- APP -->
-<div class="app" id="APP">
-<div class="side">
-<div class="sb"><svg viewBox="0 0 32 32" fill="none" width="22" height="22"><circle cx="16" cy="16" r="14" stroke="#F0A500" stroke-width="2" fill="#F0A50008"/><circle cx="16" cy="16" r="6" fill="#F0A500" opacity=".2"/><circle cx="16" cy="16" r="2.5" fill="#F0A500"/></svg><h2>PublicEye</h2><span>v3.0</span></div>
-<div class="ss">Intelligence</div>
-<div class="si on" data-p="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</div>
-<div class="si" data-p="inv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Investigations<span class="bd bd-g">3</span></div>
-<div class="si" data-p="ioc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>IOC Manager<span class="bd bd-r">12</span></div>
-<div class="ss">Collection</div>
-<div class="si" data-p="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Domain Recon</div>
-<div class="si" data-p="shodan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>Shodan Intel</div>
-<div class="si" data-p="email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Email OSINT</div>
-<div class="si" data-p="user"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Username Search</div>
-<div class="ss">Social & Dark Web</div>
-<div class="si" data-p="social"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Social Media</div>
-<div class="si" data-p="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>Telegram</div>
-<div class="si" data-p="dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>Dark Web</div>
-<div class="ss">Advanced</div>
-<div class="si" data-p="crypto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Crypto Tracker</div>
-<div class="si" data-p="dorks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>Google Dorks</div>
-<div class="si" data-p="wayback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Wayback Machine</div>
-<div class="si" data-p="github"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 22v-2.5c.3-.8 0-1.7-.5-2.3 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2c.1-.8.1-1.7-.4-2.5 0 0-1-.3-3.3 1.3a11.1 11.1 0 00-6 0C7.7 5.5 6.7 5.8 6.7 5.8c-.5.8-.5 1.7-.4 2.5a4.6 4.6 0 00-1.3 3.2c0 4.6 2.7 5.7 5.5 6-.5.6-.7 1.5-.5 2.3V22"/></svg>Code Search</div>
-<div class="si" data-p="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Image OSINT</div>
-<div class="si" data-p="phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.81.36 1.6.68 2.35a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.75.32 1.54.55 2.35.68A2 2 0 0122 16.92z"/></svg>Phone Lookup</div>
-<div class="ss">Monitoring</div>
-<div class="si" data-p="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>CertStream<span class="bd bd-n">LIVE</span></div>
-<div class="si" data-p="feeds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 019 9"/><path d="M4 4a16 16 0 0116 16"/><circle cx="5" cy="19" r="1"/></svg>Threat Feeds</div>
-<div class="ss">Platform</div>
-<div class="si" data-p="api"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="2" y="14" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="8" rx="1"/></svg>API Keys</div>
-<div class="si" data-p="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings</div>
-<div class="sf"><div class="sf-u"><div class="sf-a">AA</div><div><div class="sf-n">admin</div><div class="sf-r">Intelligence Analyst</div></div></div><div class="sf-l"><a href="https://github.com/SiteQ8/PublicEye">GitHub</a> · <a href="https://github.com/SiteQ8">@SiteQ8</a> · Ali AlEnezi</div><button class="sf-o" id="LO">Sign Out</button></div>
+.top { background: var(--well); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; min-height: 72px; padding-block: 10px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; font-size: 1.125rem; text-decoration: none; }
+.links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--dim); font-size: .9375rem; text-decoration: none; }
+.link:hover { color: var(--text); text-decoration: underline; text-underline-offset: .28em; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 22px; border: 1px solid var(--edge); border-radius: 4px; background: none; line-height: 1.3; }
+.btn:hover { border-color: var(--accent); }
+.btn.first { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { cursor: default; border-color: var(--line); background: var(--raised); color: var(--dim); }
+.btn.small { min-height: 44px; padding: 6px 16px; font-size: .9375rem; }
+label { color: var(--dim); }
+.box { width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid var(--edge); border-radius: 4px; background: var(--well); color: var(--text); }
+::placeholder { color: var(--dim); opacity: 1; }
+
+/* the way in */
+.door { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px 88px; align-items: center; padding-block: 72px 88px; }
+.door h1 { font-size: clamp(2rem, 1.4rem + 2vw, 2.875rem); }
+.door .lead { margin-top: 20px; color: var(--dim); font-size: 1.125rem; }
+.door form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; margin-top: 32px; }
+.door form label { display: grid; gap: 6px; }
+.door .after { margin-top: 20px; color: var(--dim); font-size: .9375rem; }
+.door .bare { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: .28em; cursor: pointer; }
+
+.sheet { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 13px 20px 13px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { color: var(--dim); font-weight: 400; font-size: .9375rem; white-space: nowrap; }
+tbody th { font-weight: 600; }
+td { color: var(--dim); }
+
+/* the console */
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 64px; padding-block: 44px 72px; }
+.app nav h2 { margin-top: 28px; padding-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--dim); font-weight: 400; font-size: .9375rem; }
+.app nav h2:first-child { margin-top: 0; }
+.app nav ul { padding-top: 6px; }
+.app nav li button { width: 100%; min-height: 40px; padding: 4px 0; border: 0; background: none; text-align: left; }
+.app nav li button:hover { color: var(--accent); }
+.app nav [aria-current] { color: var(--accent); font-weight: 600; }
+.app .pick { display: none; }
+.app .leave { margin-top: 32px; }
+.pg > p { margin-top: 12px; max-width: 46em; color: var(--dim); }
+.ask { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.ask .box { flex: 1 1 18rem; width: auto; }
+.ask select.box { flex: 0 1 9rem; }
+.pg > .note { max-width: none; margin-top: 24px; padding: 12px 16px; background: var(--raised); font-size: .9375rem; }
+.pg > .note b { color: var(--text); font-weight: 600; }
+.part { margin-top: 36px; }
+.part > h2 { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+
+/* seven questions and who answers them */
+.asks { margin-top: 24px; border-top: 1px solid var(--line); }
+.asks li { display: grid; grid-template-columns: minmax(0, 1fr) 13rem 9rem; gap: 4px 24px; align-items: center; min-height: 50px; padding-block: 8px; border-bottom: 1px solid var(--line); }
+.asks label { display: flex; align-items: center; gap: 14px; min-height: 32px; color: var(--text); cursor: pointer; }
+.asks input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.asks span { color: var(--dim); font-size: .9375rem; }
+.asks b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.answers { columns: 2; column-gap: 56px; margin-top: 12px; }
+.card { break-inside: avoid; padding-top: 32px; }
+.card h2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--edge); }
+.card h2 span { color: var(--dim); font-weight: 400; font-size: .9375rem; }
+.card dl > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 2px 16px; padding-block: 9px; border-bottom: 1px solid var(--line); }
+.card dt { color: var(--dim); }
+.card dd, .card li { overflow-wrap: anywhere; }
+.card li { padding-block: 9px; border-bottom: 1px solid var(--line); }
+.card > p { padding-top: 12px; color: var(--dim); }
+.good { color: var(--good); }
+.warn { color: var(--accent); }
+.bad { color: var(--bad); }
+
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 28px; border-block: 1px solid var(--line); }
+.figures > div { padding: 14px 12px 16px 0; }
+.figures dt { color: var(--dim); font-size: .9375rem; }
+.figures dd { font-weight: 600; font-size: 1.5rem; line-height: 1.35; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.tabs { display: flex; gap: 28px; overflow-x: auto; margin-top: 24px; border-bottom: 1px solid var(--line); }
+.tabs button { flex: none; min-height: 48px; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--dim); }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected='true'] { border-color: var(--accent); color: var(--text); font-weight: 600; }
+.tabs button:focus-visible { outline-offset: -3px; }
+.frame p { margin-top: 16px; color: var(--dim); }
+.frame iframe { display: block; width: 100%; height: 560px; margin-top: 16px; border: 1px solid var(--line); background: var(--paper); }
+.feed { max-height: 26rem; overflow-y: auto; }
+.feed li { display: grid; grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 12rem); gap: 4px 16px; padding-block: 9px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.feed span { color: var(--dim); font-size: .9375rem; }
+.feed p { padding-block: 14px; color: var(--dim); }
+code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
+.places li { padding-block: 10px; border-bottom: 1px solid var(--line); color: var(--dim); }
+
+.foot { background: var(--well); border-top: 1px solid var(--line); color: var(--dim); font-size: .9375rem; }
+.foot p { padding-block: 24px 32px; max-width: 60em; }
+
+@media (max-width: 1080px) {
+  .answers { columns: 1; }
+  .app { gap: 48px; }
+}
+@media (max-width: 860px) {
+  .door { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-block: 44px 64px; }
+  .app { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 28px; }
+  .app nav .list { display: none; }
+  .app .pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: end; }
+  .app .pick label { display: grid; gap: 6px; }
+}
+@media (max-width: 640px) {
+  .wrap { width: calc(100% - 32px); }
+  .door form { grid-template-columns: minmax(0, 1fr); }
+  .asks li { grid-template-columns: minmax(0, 1fr) auto; }
+  .asks label { grid-column: 1 / -1; }
+  .asks span { padding-left: 34px; }
+  .ask .btn { flex: 1 1 auto; }
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .figures > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .card dl > div { grid-template-columns: 6rem minmax(0, 1fr); font-size: .9375rem; }
+  .feed li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .wide { min-width: 36rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .btn, .link, .app nav button, .tabs button { transition: background-color .15s, border-color .15s, color .15s; } }
+</style>
+<link rel="stylesheet" href="about/guide.css">
+<meta property="og:image" content="https://siteq8.github.io/PublicEye/about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="about/mark.svg" width="40" height="40" alt="">PublicEye</a>
+    <nav class="links" aria-label="Site">
+      <a class="link sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <button type="button" class="link sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
+      <a class="link" href="https://github.com/SiteQ8/PublicEye">Code on GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="door wrap" id="door">
+  <div>
+    <h1>What the public record says about a domain</h1>
+    <p class="lead">PublicEye puts your question to public services and sets their answers side by side, so you see your organization the way a stranger does.</p>
+    <form id="first">
+      <label>Domain <input class="box" id="ask" placeholder="example.com" autocapitalize="none" autocomplete="off" spellcheck="false" inputmode="url"></label>
+      <button class="btn first" type="submit">Check it</button>
+    </form>
+    <p class="after">Use a domain that is yours, or one you have permission to test. <button type="button" class="bare" id="look">Look around with a sample</button></p>
+  </div>
+  <div class="sheet">
+    <table>
+      <thead><tr><th scope="col">The question</th><th scope="col">Who answers it</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Which records does it publish?</th><td>dns.google</td></tr>
+        <tr><th scope="row">Which names have certificates?</th><td>crt.sh</td></tr>
+        <tr><th scope="row">Where is it hosted?</th><td>ipwho.is</td></tr>
+        <tr><th scope="row">Which ports were seen open?</th><td>Shodan InternetDB</td></tr>
+        <tr><th scope="row">Can others send mail in its name?</th><td>dns.google</td></tr>
+        <tr><th scope="row">When was it registered, and until when?</th><td>rdap.org</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="app wrap" id="app" hidden>
+  <nav id="modules" aria-label="Modules">
+    <div class="pick">
+      <label>Module <select class="box" id="pick"></select></label>
+      <button type="button" class="btn" data-leave>Front page</button>
+    </div>
+    <div class="list" id="list"></div>
+  </nav>
+
+  <div id="pages">
+
+  <section class="pg" id="pg-scan">
+    <h1>Domain check</h1>
+    <p>Type a domain, leave the questions you want ticked, and press Check. Each one goes straight from your browser to the service named beside it.</p>
+    <form class="ask" id="scan">
+      <input class="box" id="domain" aria-label="Domain" placeholder="A domain, for example example.com" autocapitalize="none" spellcheck="false">
+      <button class="btn first" type="submit">Check</button>
+      <button class="btn" type="button" id="sample">Show the sample</button>
+    </form>
+    <ul class="asks" id="asks"></ul>
+    <p class="note" id="demo"><b>Demo data:</b> the answers below are hardcoded samples that only show how the tool works. The domain and everything said about it are made up, and nothing was asked.</p>
+    <p id="said" role="status"></p>
+    <div class="answers" id="answers"></div>
+  </section>
+
+  <section class="pg" id="pg-shodan" hidden>
+    <h1>Ports on record</h1>
+    <p>Looks an address up in Shodan InternetDB, a free record of what was seen open on it. The address itself is not touched.</p>
+    <form class="ask" data-ask="shodan">
+      <input class="box" aria-label="IP address" placeholder="An address, for example 192.0.2.10" autocapitalize="none" spellcheck="false">
+      <button class="btn first" type="submit">Look it up</button>
+    </form>
+    <div data-out></div>
+  </section>
+
+  <section class="pg" id="pg-email" hidden>
+    <h1>Mail protection</h1>
+    <p>Asks who receives the mail of a domain, and whether it publishes SPF, DMARC and DKIM, the three records that stop others from sending in its name.</p>
+    <form class="ask" data-ask="email">
+      <input class="box" aria-label="Domain or email address" placeholder="A domain or an email address" autocapitalize="none" spellcheck="false">
+      <button class="btn first" type="submit">Check</button>
+      <button class="btn" type="button" data-also="addresses">Addresses already public</button>
+    </form>
+    <div data-out></div>
+    <div class="frame" data-frame></div>
+  </section>
+
+  <section class="pg" id="pg-user" hidden>
+    <h1>User name</h1>
+    <p>Writes the address a user name would have on 20 sites and asks each of them. Your browser can tell that a site answered, not that the profile exists, so open the page before you conclude anything.</p>
+    <form class="ask" data-ask="user">
+      <input class="box" aria-label="User name" placeholder="A user name, for example SiteQ8" autocapitalize="none" spellcheck="false">
+      <button class="btn first" type="submit">Ask the 20 sites</button>
+    </form>
+    <div data-out></div>
+  </section>
+
+  <section class="pg" id="pg-cert" hidden>
+    <h1>New certificates</h1>
+    <p>Follows the public CertStream feed and keeps the certificates whose names contain your words. A name that also says login, secure, verify, account, signin or banking is marked as worth a look.</p>
+    <form class="ask" id="stream">
+      <input class="box" id="words" aria-label="Words to look for, with commas between them" value="example, bank, login" autocapitalize="none" spellcheck="false">
+      <button class="btn first" type="submit" id="follow">Start</button>
+    </form>
+    <dl class="figures">
+      <div><dt>Seen</dt><dd id="seen">0</dd></div>
+      <div><dt>With your words</dt><dd id="matched">0</dd></div>
+      <div><dt>Worth a look</dt><dd id="marked">0</dd></div>
+      <div><dt>The feed</dt><dd id="state" role="status">Not started</dd></div>
+    </dl>
+    <div class="part">
+      <h2>Matching names, the latest first</h2>
+      <ul class="feed" id="feed"><li><p>Press Start. The feed is run by others and is sometimes down.</p></li></ul>
+    </div>
+  </section>
+
+  <section class="pg" id="pg-social" hidden>
+    <h1>Social media</h1>
+    <p>Searches public pages for a name or a word. Each tab is a different search site.</p>
+    <form class="ask" data-ask="social">
+      <input class="box" aria-label="A name, a user name or a word" placeholder="A name, a user name or a word" spellcheck="false">
+      <button class="btn first" type="submit">Search</button>
+    </form>
+    <div class="frame" data-frame></div>
+  </section>
+
+  <section class="pg" id="pg-tg" hidden>
+    <h1>Telegram</h1>
+    <p>Searches public Telegram channels and groups for a word, for example the name of your organization.</p>
+    <form class="ask" data-ask="tg">
+      <input class="box" aria-label="A word" placeholder="A word, for example your brand" spellcheck="false">
+      <button class="btn first" type="submit">Search</button>
+    </form>
+    <div class="frame" data-frame></div>
+  </section>
+
+  <section class="pg" id="pg-dark" hidden>
+    <h1>Dark web mentions</h1>
+    <p>An ordinary web search for pages that name your organization beside onion addresses or leaks. It does not enter the Tor network.</p>
+    <form class="ask" data-ask="dark">
+      <input class="box" aria-label="A word" placeholder="Your organization or domain" spellcheck="false">
+      <button class="btn first" type="submit">Search</button>
+    </form>
+    <div class="frame" data-frame></div>
+  </section>
+
+  <section class="pg" id="pg-dorks" hidden>
+    <h1>Search queries</h1>
+    <p>Writes 14 queries for your domain, the ones an outsider would try first, so you can see what a search engine already shows of it.</p>
+    <form class="ask" data-ask="dorks">
+      <input class="box" aria-label="Domain" placeholder="Your domain, for example example.com" autocapitalize="none" spellcheck="false">
+      <button class="btn first" type="submit">Write the queries</button>
+    </form>
+    <div data-out></div>
+    <div class="frame" data-frame></div>
+  </section>
+
+  <section class="pg" id="pg-wayback" hidden>
+    <h1>Archived pages</h1>
+    <p>Opens the Wayback Machine at the saved copies of an address, where old pages and forgotten contact lists often remain.</p>
+    <form class="ask" data-ask="wayback">
+      <input class="box" aria-label="Web address" placeholder="An address, for example example.com" autocapitalize="none" spellcheck="false">
+      <button class="btn first" type="submit">Open the archive</button>
+    </form>
+  </section>
+
+  <section class="pg" id="pg-github" hidden>
+    <h1>Code on GitHub</h1>
+    <p>Opens a GitHub code search for your domain, to see whether it appears in public code beside a key or a password. GitHub asks you to sign in first.</p>
+    <form class="ask" data-ask="github">
+      <input class="box" aria-label="What to look for" placeholder="Your domain, for example example.com" autocapitalize="none" spellcheck="false">
+      <button class="btn first" type="submit">Open the search</button>
+    </form>
+  </section>
+
+  <section class="pg" id="pg-crypto" hidden>
+    <h1>Bitcoin address</h1>
+    <p>Opens the public record of a Bitcoin address: its balance and every payment in and out.</p>
+    <form class="ask" data-ask="crypto">
+      <input class="box" aria-label="Bitcoin address" placeholder="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" autocapitalize="none" spellcheck="false">
+      <button class="btn first" type="submit">Open the record</button>
+    </form>
+    <div class="part">
+      <h2>Other places to look</h2>
+      <ul class="places">
+        <li><a href="https://etherscan.io/" target="_blank" rel="noopener noreferrer">Etherscan</a>, the record of Ethereum</li>
+        <li><a href="https://www.walletexplorer.com/" target="_blank" rel="noopener noreferrer">WalletExplorer</a>, which groups Bitcoin addresses by wallet</li>
+        <li><a href="https://oxt.me/" target="_blank" rel="noopener noreferrer">OXT</a>, for reading Bitcoin payments one by one</li>
+        <li><a href="https://breadcrumbs.app/" target="_blank" rel="noopener noreferrer">Breadcrumbs</a>, which follows money across chains and is partly paid</li>
+        <li><a href="https://misttrack.io/" target="_blank" rel="noopener noreferrer">MistTrack</a>, tracing and money laundering checks, partly paid</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="pg" id="pg-image" hidden>
+    <h1>Images</h1>
+    <p>Searches for images by words. To start from a picture you already have, use one of the sites below.</p>
+    <form class="ask" data-ask="image">
+      <input class="box" aria-label="Words" placeholder="Words that describe the image" spellcheck="false">
+      <button class="btn first" type="submit">Search</button>
+    </form>
+    <div class="frame" data-frame></div>
+    <div class="part">
+      <h2>Starting from a picture</h2>
+      <ul class="places">
+        <li><a href="https://tineye.com/" target="_blank" rel="noopener noreferrer">TinEye</a>, <a href="https://images.google.com/" target="_blank" rel="noopener noreferrer">Google Images</a> and <a href="https://yandex.com/images/" target="_blank" rel="noopener noreferrer">Yandex Images</a> find where a picture was used before</li>
+        <li><a href="https://fotoforensics.com/" target="_blank" rel="noopener noreferrer">FotoForensics</a> and <a href="https://exifdata.com/" target="_blank" rel="noopener noreferrer">ExifData</a> show what the file says about the camera, the time and later editing</li>
+        <li><a href="https://pimeyes.com/" target="_blank" rel="noopener noreferrer">PimEyes</a> searches by face, so check first that the privacy law you work under allows it</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="pg" id="pg-phone" hidden>
+    <h1>Phone number</h1>
+    <p>Searches the web for pages that mention a number, for example one that calls your customers in your name.</p>
+    <form class="ask" data-ask="phone">
+      <input class="box" aria-label="Phone number" placeholder="+965 0000 0000" inputmode="tel" spellcheck="false">
+      <button class="btn first" type="submit">Search</button>
+    </form>
+    <div class="frame" data-frame></div>
+  </section>
+
+  <section class="pg" id="pg-ioc" hidden>
+    <h1>Cases and indicators</h1>
+    <p>A place to keep names, addresses and hashes while you work. What you add stays until you close the page.</p>
+    <p class="note"><b>Demo data:</b> the three cases are hardcoded samples that only show how the tool works. Every name, address and hash in them is made up.</p>
+    <form class="ask" id="keep">
+      <select class="box" id="kind" aria-label="Kind">
+        <option value="domain">Domain</option><option value="ip">Address</option><option value="hash">Hash</option><option value="email">Email</option><option value="url">Link</option><option value="cve">CVE</option>
+      </select>
+      <input class="box" id="value" aria-label="Value" placeholder="The value" autocapitalize="none" spellcheck="false">
+      <button class="btn first" type="submit">Add</button>
+    </form>
+    <div id="cases"></div>
+  </section>
+
+  <section class="pg" id="pg-feeds" hidden>
+    <h1>Sources to follow</h1>
+    <p>Where indicators and advisories come from. The page does not read them for you.</p>
+    <div class="sheet part">
+      <table class="wide">
+        <thead><tr><th scope="col">Source</th><th scope="col">What it publishes</th><th scope="col">Access</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="https://www.cisa.gov/news-events/cybersecurity-advisories" target="_blank" rel="noopener noreferrer">CISA advisories</a></th><td>Faults in industrial systems and in widely used products</td><td>Free</td></tr>
+          <tr><th scope="row"><a href="https://otx.alienvault.com/" target="_blank" rel="noopener noreferrer">Open Threat Exchange</a></th><td>Indicators shared by its members</td><td>Free account</td></tr>
+          <tr><th scope="row"><a href="https://urlhaus.abuse.ch/" target="_blank" rel="noopener noreferrer">URLhaus</a></th><td>Links that deliver malware</td><td>Free</td></tr>
+          <tr><th scope="row"><a href="https://bazaar.abuse.ch/" target="_blank" rel="noopener noreferrer">MalwareBazaar</a></th><td>Malware samples and their hashes</td><td>Free</td></tr>
+          <tr><th scope="row"><a href="https://phishtank.org/" target="_blank" rel="noopener noreferrer">PhishTank</a></th><td>Phishing pages checked by volunteers</td><td>Free</td></tr>
+          <tr><th scope="row"><a href="https://www.fsisac.com/" target="_blank" rel="noopener noreferrer">FS-ISAC</a></th><td>Threats to banks and other financial institutions</td><td>Members only</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pg" id="pg-who" hidden>
+    <h1>Who is asked</h1>
+    <p>There is no server behind this page. What you type goes from your browser to these services, which see your address and your question. No module needs a key.</p>
+    <div class="sheet part">
+      <table class="wide">
+        <thead><tr><th scope="col">Module</th><th scope="col">Where the question goes</th><th scope="col">How long it waits</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Records and mail protection</th><td>dns.google, with 10 usual DKIM selectors tried by name</td><td>15 seconds, 8 for each selector</td></tr>
+          <tr><th scope="row">Names with certificates</th><td>crt.sh, and the first 80 names are shown</td><td>30 seconds</td></tr>
+          <tr><th scope="row">Hosting</th><td>ipwho.is</td><td>15 seconds</td></tr>
+          <tr><th scope="row">Ports on record</th><td>internetdb.shodan.io</td><td>15 seconds</td></tr>
+          <tr><th scope="row">Registration</th><td>rdap.org</td><td>15 seconds</td></tr>
+          <tr><th scope="row">Security headers</th><td>The domain itself, one request for its front page</td><td>12 seconds</td></tr>
+          <tr><th scope="row">User name</th><td>The 20 sites in its table</td><td>5 seconds each</td></tr>
+          <tr><th scope="row">New certificates</th><td>certstream.calidog.io</td><td>Until you stop it, and it keeps 500 names</td></tr>
+          <tr><th scope="row">Social media, dark web, queries, images, phone</th><td>searx.be, and phonebook.cz for social media and addresses</td><td>Shown in a frame</td></tr>
+          <tr><th scope="row">Telegram</th><td>tgstat.com and lyzem.com</td><td>Shown in a frame</td></tr>
+          <tr><th scope="row">Archive, GitHub, Bitcoin</th><td>web.archive.org, github.com and blockchain.com</td><td>Opened in a new tab</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="part" id="keys" hidden>
+      <h2>Keys saved by an older version</h2>
+      <p class="dim" style="padding-block:14px">An older version of this page could store API keys in this browser. No module ever used them.</p>
+      <button type="button" class="btn" id="forget">Remove the saved keys</button>
+    </div>
+  </section>
+
+  </div>
 </div>
 
-<div class="wrap"><div class="top"><h2 id="PT">Dashboard</h2><div class="top-r"><span class="ld"></span> OSINT INTELLIGENCE PLATFORM · <a href="https://github.com/SiteQ8/PublicEye">GitHub</a></div></div>
-<div class="mn">
+</main>
 
-<!-- DASHBOARD -->
-<div class="pg on" id="pg-dash">
-<div class="mg5"><div class="mc mc-g"><div class="mv" style="color:var(--gold)" id="DS">0</div><div class="ml">Scans</div></div><div class="mc mc-c"><div class="mv" style="color:var(--cyan)" id="DF">0</div><div class="ml">Findings</div></div><div class="mc mc-r"><div class="mv" style="color:var(--red)">12</div><div class="ml">IOCs</div></div><div class="mc mc-n"><div class="mv" style="color:var(--green)">3</div><div class="ml">Cases</div></div><div class="mc mc-p"><div class="mv" style="color:var(--purple)">18</div><div class="ml">OSINT Modules</div></div></div>
-<div class="g3"><div class="card"><div class="ct">OSINT Capabilities</div>
-<table><thead><tr><th>Category</th><th>Modules</th><th>Type</th></tr></thead><tbody>
-<tr><td style="font-weight:600">Domain Recon</td><td>DNS, Subdomains, WHOIS, Headers, Tech</td><td><span class="b bg">Live API</span></td></tr>
-<tr><td style="font-weight:600">IP Intelligence</td><td>Geolocation, Shodan InternetDB, ASN</td><td><span class="b bg">Live API</span></td></tr>
-<tr><td style="font-weight:600">Email OSINT</td><td>SPF, DMARC, DKIM, MX, Breach Check</td><td><span class="b bg">Live API</span></td></tr>
-<tr><td style="font-weight:600">Social Media</td><td>20+ platforms, profile enumeration</td><td><span class="b bb">Search Links</span></td></tr>
-<tr><td style="font-weight:600">Telegram</td><td>Channel/group search, user lookup</td><td><span class="b bb">Search Links</span></td></tr>
-<tr><td style="font-weight:600">Dark Web</td><td>Ahmia.fi, onion search, .onion directories</td><td><span class="b bp">Tor Gateway</span></td></tr>
-<tr><td style="font-weight:600">Cryptocurrency</td><td>Bitcoin/Ethereum address tracking</td><td><span class="b bg">Live API</span></td></tr>
-<tr><td style="font-weight:600">Google Dorks</td><td>Auto-generated recon queries</td><td><span class="b bw">Generator</span></td></tr>
-<tr><td style="font-weight:600">Wayback Machine</td><td>Historical snapshots, deleted content</td><td><span class="b bg">Live API</span></td></tr>
-<tr><td style="font-weight:600">Code Search</td><td>GitHub repos, leaked credentials</td><td><span class="b bg">Live API</span></td></tr>
-<tr><td style="font-weight:600">Image OSINT</td><td>Reverse image search, EXIF, facial</td><td><span class="b bb">Search Links</span></td></tr>
-<tr><td style="font-weight:600">Phone Lookup</td><td>Carrier, caller ID, number intel</td><td><span class="b bb">Search Links</span></td></tr>
-<tr><td style="font-weight:600">CertStream</td><td>Real-time certificate monitoring</td><td><span class="b bg">WebSocket</span></td></tr>
-</tbody></table></div>
-<div><div class="card"><div class="ct">Quick Actions</div>
-<button class="sbtn" style="width:100%;margin-bottom:5px" onclick="nav('scan')">⚡ Domain Scan</button>
-<button class="sbtn" style="width:100%;margin-bottom:5px;background:var(--s);color:var(--gold);border:1px solid var(--gold)" onclick="nav('cert')">📡 CertStream</button>
-<button class="sbtn" style="width:100%;margin-bottom:5px;background:var(--s);color:var(--cyan);border:1px solid var(--cyan)" onclick="nav('shodan')">🔍 Shodan</button>
-<button class="sbtn" style="width:100%;margin-bottom:5px;background:var(--s);color:var(--purple);border:1px solid var(--purple)" onclick="nav('dark')">🌐 Dark Web</button>
-<button class="sbtn" style="width:100%;background:var(--s);color:var(--green);border:1px solid var(--green)" onclick="nav('crypto')">₿ Crypto Track</button>
-</div>
-<div class="card"><div class="ct">Threat Level</div><div style="text-align:center;padding:8px 0"><div style="font-family:var(--mono);font-size:1.6rem;font-weight:800;color:var(--gold)">ELEVATED</div><div style="font-size:.68rem;color:var(--text3);margin-top:2px">GCC Financial Sector</div></div></div>
-</div></div></div>
-
-<!-- INVESTIGATIONS -->
-<div class="pg" id="pg-inv">
-<p style="font-size:.7rem;color:var(--text3);margin:0 0 10px">Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional. The scan and lookup modules run live against public APIs.</p>
-<div class="inv"><div class="inv-id">INV-001</div><div><div class="inv-t">Phishing Campaign — Regional Escalation</div><div class="inv-m">16 domains · 41 IOCs · Mar 8</div></div><span class="b br">CRITICAL</span></div>
-<div class="inv"><div class="inv-id">INV-002</div><div><div class="inv-t">Brand Impersonation — Arabic OTP Harvesting</div><div class="inv-m">23 domains · 12 IOCs · Mar 5</div></div><span class="b bw">HIGH</span></div>
-<div class="inv"><div class="inv-id">INV-003</div><div><div class="inv-t">Proactive Hunt — Attack Surface Audit</div><div class="inv-m">3 subdomains · 14 credentials · Mar 1</div></div><span class="b bb">MEDIUM</span></div>
-</div>
-
-<!-- IOC MANAGER -->
-<div class="pg" id="pg-ioc">
-<p style="font-size:.7rem;color:var(--text3);margin:0 0 10px">Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional. The scan and lookup modules run live against public APIs.</p>
-<div class="mg"><div class="mc mc-r"><div class="mv" style="color:var(--red)">12</div><div class="ml">Total IOCs</div></div><div class="mc mc-g"><div class="mv" style="color:var(--gold)">5</div><div class="ml">Domains</div></div><div class="mc mc-c"><div class="mv" style="color:var(--cyan)">4</div><div class="ml">IPs</div></div><div class="mc mc-p"><div class="mv" style="color:var(--purple)">3</div><div class="ml">Hashes</div></div></div>
-<div class="sbox"><div class="slbl">Add IOC</div><div class="srow"><select class="sinp" id="iT" style="max-width:120px;appearance:auto"><option>domain</option><option>ip</option><option>hash</option><option>email</option><option>url</option><option>cve</option></select><input class="sinp" id="iV" placeholder="IOC value"><button class="sbtn" onclick="addIOC()">+ ADD</button></div></div>
-<div class="card"><div class="ct">IOCs <em id="iC">12</em></div><div id="iL">
-<div class="ioc"><span class="ioc-t" style="color:var(--gold)">domain</span><span class="ioc-v">kw-bank-login.com</span><span class="b br">Phishing</span></div>
-<div class="ioc"><span class="ioc-t" style="color:var(--gold)">domain</span><span class="ioc-v">demobank-a-secure-update.example</span><span class="b br">Phishing</span></div>
-<div class="ioc"><span class="ioc-t" style="color:var(--gold)">domain</span><span class="ioc-v">demobank-b-verify.example</span><span class="b br">Phishing</span></div>
-<div class="ioc"><span class="ioc-t" style="color:var(--gold)">domain</span><span class="ioc-v">kuwait-cbk-notice.com</span><span class="b br">C2</span></div>
-<div class="ioc"><span class="ioc-t" style="color:var(--gold)">domain</span><span class="ioc-v">demotel-a-rewards.example</span><span class="b bw">Suspicious</span></div>
-<div class="ioc"><span class="ioc-t" style="color:var(--cyan)">ip</span><span class="ioc-v">185.220.101.34</span><span class="b br">C2</span></div>
-<div class="ioc"><span class="ioc-t" style="color:var(--cyan)">ip</span><span class="ioc-v">91.215.85.142</span><span class="b br">Bulletproof</span></div>
-<div class="ioc"><span class="ioc-t" style="color:var(--cyan)">ip</span><span class="ioc-v">45.133.1.89</span><span class="b bw">Recon</span></div>
-<div class="ioc"><span class="ioc-t" style="color:var(--cyan)">ip</span><span class="ioc-v">194.26.135.67</span><span class="b bw">Scanner</span></div>
-<div class="ioc"><span class="ioc-t" style="color:var(--purple)">hash</span><span class="ioc-v">a3f2b8c1d4e5f678</span><span class="b br">Phishing Kit</span></div>
-<div class="ioc"><span class="ioc-t" style="color:var(--purple)">hash</span><span class="ioc-v">b7d4e2f1a3c50689</span><span class="b bw">Dropper</span></div>
-<div class="ioc"><span class="ioc-t" style="color:var(--purple)">hash</span><span class="ioc-v">c9e1d3f5b7a20486</span><span class="b bw">Webshell</span></div>
-</div></div></div>
-
-<!-- DOMAIN SCAN -->
-<div class="pg" id="pg-scan">
-<div class="sbox"><div class="slbl">Domain Reconnaissance <span style="color:var(--green);font-weight:400;text-transform:none;letter-spacing:0">(live APIs)</span></div>
-<div class="srow"><input class="sinp" id="T" placeholder="Domain — e.g. sans.org, tesla.com"><button class="sbtn" id="SB">⚡ SCAN</button></div>
-<div class="slbl">Modules</div><div class="mrow">
-<div class="mchip on" data-m="dns">DNS</div><div class="mchip on" data-m="sub">Subdomains</div><div class="mchip on" data-m="ip">IP/Geo</div><div class="mchip on" data-m="sh">Shodan</div><div class="mchip on" data-m="em">Email</div><div class="mchip on" data-m="wh">WHOIS</div><div class="mchip on" data-m="hd">Headers</div></div></div>
-<div class="con"><div class="cb"><div class="cd"><i style="background:#EF4444"></i><i style="background:#F59E0B"></i><i style="background:#22C55E"></i></div><span id="ST">Ready</span></div><div id="C"><span style="color:var(--gold)">▶ Enter domain and click SCAN</span></div></div>
-<div id="SM"></div><div id="SR"></div></div>
-
-<!-- SHODAN -->
-<div class="pg" id="pg-shodan"><div class="sbox"><div class="slbl">Shodan InternetDB <span style="color:var(--green);font-weight:400;text-transform:none;letter-spacing:0">(no API key)</span></div><div class="srow"><input class="sinp" id="SI" placeholder="IP — e.g. 45.60.31.34"><button class="sbtn" id="SHB">LOOKUP</button></div></div><div id="SHR"></div></div>
-
-<div class="pg" id="pg-email"><div class="sbox"><div class="slbl">Email OSINT <span style="color:var(--green);font-weight:400;text-transform:none;letter-spacing:0">(SPF/DMARC/DKIM live check + email discovery via phonebook.cz)</span></div><div class="srow"><input class="sinp" id="EI" placeholder="Email or domain — e.g. sans.org"><button class="sbtn" id="EB">ANALYZE</button><button class="sbtn" style="background:var(--s);color:var(--cyan);border:1px solid var(--cyan)" onclick="var d=document.getElementById('EI').value.trim();if(d){document.getElementById('EPF').src='https://phonebook.cz/search?query='+encodeURIComponent(d);document.getElementById('EPF').style.display='block'}">📧 Email Discovery</button></div></div>
-<div id="ER"></div>
-<iframe class="ifr" id="EPF" style="display:none"></iframe></div>
-
-<!-- USERNAME -->
-<div class="pg" id="pg-user"><div class="sbox"><div class="slbl">Username Search — Live Profile Probing <span style="color:var(--green);font-weight:400;text-transform:none;letter-spacing:0">(checks 20 platforms in real-time)</span></div><div class="srow"><input class="sinp" id="UI" placeholder="Username — e.g. SiteQ8"><button class="sbtn" id="UB">⚡ PROBE</button></div></div><div id="UR"></div></div>
-
-<div class="pg" id="pg-social">
-<div class="sbox"><div class="slbl">Social Media Intelligence</div><div class="srow"><input class="sinp" id="SOI" placeholder="Name, username, or keyword"><button class="sbtn" onclick="socialSearch()">SEARCH</button></div>
-<div class="ifr-tabs" id="SOT"></div></div>
-<div id="SOR"></div>
-<iframe class="ifr" id="SOF" style="display:none"></iframe></div>
-
-<div class="pg" id="pg-tg">
-<div class="sbox"><div class="slbl">Telegram OSINT</div><div class="srow"><input class="sinp" id="TGI" placeholder="Search keyword — e.g. kuwait, banking, hacking"><button class="sbtn" onclick="tgSearch()">SEARCH</button></div>
-<div class="ifr-tabs" id="TGT"></div></div>
-<div id="TGR"></div>
-<iframe class="ifr" id="TGF" style="display:none"></iframe></div>
-
-<div class="pg" id="pg-dark">
-<div class="sbox"><div class="slbl">Dark Web Search <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">(results displayed inline via privacy search engines)</span></div><div class="srow"><input class="sinp" id="DI" placeholder="Search term — e.g. kuwait bank credentials"><button class="sbtn" onclick="darkSearch()">SEARCH</button></div>
-<div class="ifr-tabs" id="DKT"></div></div>
-<div id="DR"></div>
-<iframe class="ifr" id="DKF" style="display:none"></iframe></div>
-
-<!-- CRYPTO -->
-<div class="pg" id="pg-crypto"><div class="sbox"><div class="slbl">Cryptocurrency Tracker <span style="color:var(--green);font-weight:400;text-transform:none;letter-spacing:0">(live blockchain.info API)</span></div><div class="srow"><input class="sinp" id="CI" placeholder="Bitcoin address — e.g. 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"><button class="sbtn" id="CB">TRACK</button></div></div><div id="CR"></div>
-<div class="card"><div class="ct">Crypto OSINT Tools</div><div class="lg">
-<a class="lk" href="https://www.blockchain.com/explorer" target="_blank"><div class="lk-n">Blockchain.com</div><div class="lk-d">Bitcoin explorer</div><div class="lk-t"><span class="b bg">FREE</span></div></a>
-<a class="lk" href="https://etherscan.io/" target="_blank"><div class="lk-n">Etherscan</div><div class="lk-d">Ethereum explorer</div><div class="lk-t"><span class="b bg">FREE</span></div></a>
-<a class="lk" href="https://www.walletexplorer.com/" target="_blank"><div class="lk-n">Wallet Explorer</div><div class="lk-d">Bitcoin wallet clustering</div><div class="lk-t"><span class="b bg">FREE</span></div></a>
-<a class="lk" href="https://oxt.me/" target="_blank"><div class="lk-n">OXT</div><div class="lk-d">Bitcoin transaction analysis</div><div class="lk-t"><span class="b bg">FREE</span></div></a>
-<a class="lk" href="https://breadcrumbs.app/" target="_blank"><div class="lk-n">Breadcrumbs</div><div class="lk-d">Cross-chain investigation</div><div class="lk-t"><span class="b bw">FREEMIUM</span></div></a>
-<a class="lk" href="https://misttrack.io/" target="_blank"><div class="lk-n">MistTrack</div><div class="lk-d">Crypto tracking & AML</div><div class="lk-t"><span class="b bw">FREEMIUM</span></div></a>
-</div></div></div>
-
-<!-- GOOGLE DORKS -->
-<div class="pg" id="pg-dorks"><div class="sbox"><div class="slbl">Google Dork Generator <span style="color:var(--green);font-weight:400;text-transform:none;letter-spacing:0">(generates dorks + runs them inline)</span></div><div class="srow"><input class="sinp" id="GI" placeholder="Target domain — e.g. sans.org"><button class="sbtn" onclick="genDorks()">GENERATE</button></div></div><div id="GR"></div>
-<iframe class="ifr" id="GDF" style="display:none"></iframe></div>
-
-<!-- WAYBACK -->
-<div class="pg" id="pg-wayback"><div class="sbox"><div class="slbl">Wayback Machine <span style="color:var(--green);font-weight:400;text-transform:none;letter-spacing:0">(live API)</span></div><div class="srow"><input class="sinp" id="WI" placeholder="URL — e.g. sans.org"><button class="sbtn" id="WB">SEARCH ARCHIVES</button></div></div><div id="WR"></div></div>
-
-<!-- GITHUB CODE SEARCH -->
-<div class="pg" id="pg-github"><div class="sbox"><div class="slbl">GitHub Code Search <span style="color:var(--green);font-weight:400;text-transform:none;letter-spacing:0">(live API)</span></div><div class="srow"><input class="sinp" id="GHI" placeholder="Search — e.g. password sans.org, api_key company.com"><button class="sbtn" id="GHB">SEARCH</button></div></div><div id="GHR"></div></div>
-
-<div class="pg" id="pg-image">
-<div class="sbox"><div class="slbl">Image OSINT</div><div class="srow"><input class="sinp" id="IMI" placeholder="Search term for image intelligence"><button class="sbtn" onclick="var q=document.getElementById('IMI').value.trim();if(q){document.getElementById('IMF').src='https://searx.be/search?q='+encodeURIComponent(q)+'&categories=images';document.getElementById('IMF').style.display='block'}">🔍 SEARCH</button></div></div>
-<div class="card"><div class="ct">Reverse Image Search</div><div style="font-size:.72rem;color:var(--text2);line-height:1.6">For reverse image search, drag and drop an image into: <a href="https://yandex.com/images/" target="_blank" style="color:var(--cyan)">Yandex Images</a> (best for faces), <a href="https://tineye.com/" target="_blank" style="color:var(--cyan)">TinEye</a>, <a href="https://images.google.com/" target="_blank" style="color:var(--cyan)">Google Images</a>, or <a href="https://pimeyes.com/" target="_blank" style="color:var(--cyan)">PimEyes</a> (face recognition). For EXIF/metadata: <a href="https://fotoforensics.com/" target="_blank" style="color:var(--cyan)">FotoForensics</a> or <a href="https://exifdata.com/" target="_blank" style="color:var(--cyan)">EXIF Data</a>.</div></div>
-<iframe class="ifr" id="IMF" style="display:none"></iframe></div>
-
-<div class="pg" id="pg-phone">
-<div class="sbox"><div class="slbl">Phone Number Intelligence</div><div class="srow"><input class="sinp" id="PI" placeholder="Phone number — e.g. +965xxxxxxxx"><button class="sbtn" onclick="phoneLookup()">SEARCH</button></div></div>
-<div id="PR"></div>
-<iframe class="ifr" id="PHF" style="display:none"></iframe></div>
-
-<!-- CERTSTREAM -->
-<div class="pg" id="pg-cert">
-<div class="mg"><div class="mc mc-n"><div class="mv" style="color:var(--green)" id="CC">0</div><div class="ml">Certs Seen</div></div><div class="mc mc-g"><div class="mv" style="color:var(--gold)" id="CM">0</div><div class="ml">Matches</div></div><div class="mc mc-c"><div class="mv" style="color:var(--cyan)" id="CW">OFFLINE</div><div class="ml">WebSocket</div></div><div class="mc mc-r"><div class="mv" style="color:var(--red)" id="CA">0</div><div class="ml">Alerts</div></div></div>
-<div class="sbox"><div class="slbl">Brand Monitor</div><div class="srow"><input class="sinp" id="CF" value="bank,paypal,login" placeholder="Keywords (comma-separated)"><button class="sbtn" id="CSB">▶ START</button></div></div>
-<div class="card"><div class="ct">Live Feed</div><div id="CFD" style="max-height:280px;overflow-y:auto"><div style="font-size:.68rem;color:var(--text3)">Click START to connect...</div></div></div></div>
-
-<!-- THREAT FEEDS -->
-<div class="pg" id="pg-feeds"><div class="card"><div class="ct">Intelligence Sources</div>
-<table><thead><tr><th>Source</th><th>Type</th><th>Focus</th><th>Status</th></tr></thead><tbody>
-<tr><td style="font-weight:600">CISA ICS-CERT</td><td>Advisories</td><td>ICS/OT vulns</td><td><span class="b bg">Active</span></td></tr>
-<tr><td style="font-weight:600">AlienVault OTX</td><td>Threat Intel</td><td>IOC feeds</td><td><span class="b bg">Active</span></td></tr>
-<tr><td style="font-weight:600">Abuse.ch URLhaus</td><td>Malware URLs</td><td>Phishing, malware</td><td><span class="b bg">Active</span></td></tr>
-<tr><td style="font-weight:600">PhishTank</td><td>Phishing</td><td>Verified phishing</td><td><span class="b bg">Active</span></td></tr>
-<tr><td style="font-weight:600">MalwareBazaar</td><td>Malware</td><td>Sample sharing</td><td><span class="b bg">Active</span></td></tr>
-<tr><td style="font-weight:600">FS-ISAC</td><td>Financial</td><td>Banking threats</td><td><span class="b bw">Membership</span></td></tr>
-</tbody></table></div></div>
-
-<!-- API KEYS -->
-<div class="pg" id="pg-api"><div class="card"><div class="ct">API Keys</div>
-<div style="font-size:.72rem;color:var(--text2);margin-bottom:10px">Optional. Core works with zero keys.</div>
-<div class="sr"><div><div class="sl">Shodan</div><div class="sd">Full search + InternetDB (free)</div></div><span class="b bg">InternetDB: Free</span></div><input class="ki" id="KS" placeholder="Shodan API key" type="password">
-<div class="sr"><div><div class="sl">VirusTotal</div></div></div><input class="ki" id="KV" placeholder="VirusTotal API key" type="password">
-<div class="sr"><div><div class="sl">Hunter.io</div></div></div><input class="ki" id="KH" placeholder="Hunter.io API key" type="password">
-<div class="sr"><div><div class="sl">SecurityTrails</div></div></div><input class="ki" id="KT" placeholder="SecurityTrails API key" type="password">
-<div class="sr"><div><div class="sl">AbuseIPDB</div></div></div><input class="ki" id="KA" placeholder="AbuseIPDB API key" type="password">
-<button class="sbtn" style="margin-top:10px" onclick="['KS','KV','KH','KT','KA'].forEach(k=>{try{localStorage.setItem(k,document.getElementById(k).value)}catch(e){}});alert('Saved')">Save Keys</button>
-</div></div>
-
-<!-- SETTINGS -->
-<div class="pg" id="pg-set"><div class="g2">
-<div class="card"><div class="ct">Scan Engine</div>
-<div class="sr"><div><div class="sl">Timeout</div><div class="sd">Seconds per API call</div></div><span style="font-family:var(--mono)">15s</span></div>
-<div class="sr"><div><div class="sl">DKIM selectors</div></div><span style="font-family:var(--mono)">10</span></div>
-<div class="sr"><div><div class="sl">Auto-resolve IP</div></div><div class="tg on" onclick="this.classList.toggle('on')"></div></div>
-</div>
-<div class="card"><div class="ct">CertStream</div>
-<div class="sr"><div><div class="sl">Sound alerts</div></div><div class="tg on" onclick="this.classList.toggle('on')"></div></div>
-<div class="sr"><div><div class="sl">Phishing detection</div></div><div class="tg on" onclick="this.classList.toggle('on')"></div></div>
-<div class="sr"><div><div class="sl">Max feed entries</div></div><span style="font-family:var(--mono)">500</span></div>
-</div>
-<div class="card"><div class="ct">About</div><div style="font-size:.75rem;color:var(--text2);line-height:1.7"><strong>PublicEye v3.0</strong> — OSINT Intelligence Platform<br>18 modules · 13 OSINT categories · Live APIs<br>By <strong>Ali AlEnezi</strong> (@SiteQ8)<br>MIT License · <a href="https://github.com/SiteQ8/PublicEye" style="color:var(--gold)">github.com/SiteQ8/PublicEye</a></div></div>
-</div></div>
-
-</div><!-- mn -->
-<div class="footer">PublicEye v3.0 — OSINT Intelligence Platform — 18 Modules · 13 Categories · Live APIs · MIT License<br><a href="https://github.com/SiteQ8/PublicEye">github.com/SiteQ8/PublicEye</a> · <a href="https://github.com/SiteQ8">@SiteQ8</a> — Ali AlEnezi</div>
-</div><!-- wrap -->
-</div><!-- app -->
+<footer class="foot"><div class="wrap"><p>PublicEye is independent work by Ali AlEnezi, under the MIT license. Use it only on systems you own or have written permission to test, and look people up only for lawful, defensive work.</p></div></footer>
 
 <script>
-// LOGIN
-document.getElementById('LB').addEventListener('click',function(){var u=document.getElementById('LU').value,p=document.getElementById('LP').value;if(u==='admin'&&p==='Eye@2025'){document.getElementById('LX').classList.add('off');document.getElementById('APP').classList.add('on')}else{document.getElementById('LE').textContent=(u||p)?'Authentication failed.':'Enter credentials.'}});
-document.getElementById('LO').addEventListener('click',function(){document.getElementById('LX').classList.remove('off');document.getElementById('APP').classList.remove('on')});
-document.getElementById('LP').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('LB').click()});
-document.getElementById('LU').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('LP').focus()});
-document.getElementById('FC').addEventListener('click',function(){document.getElementById('LU').value='admin';document.getElementById('LP').value='Eye@2025'});
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids); return el; };
+const enc = encodeURIComponent;
 
-// NAV
-var T={dash:'Dashboard',inv:'Investigations',ioc:'IOC Manager',scan:'Domain Recon',shodan:'Shodan Intel',email:'Email OSINT',user:'Username Search',social:'Social Media',tg:'Telegram OSINT',dark:'Dark Web Search',crypto:'Crypto Tracker',dorks:'Google Dorks',wayback:'Wayback Machine',github:'Code Search',image:'Image OSINT',phone:'Phone Lookup',cert:'CertStream Monitor',feeds:'Threat Feeds',api:'API Keys',set:'Settings'};
-function nav(p){document.querySelectorAll('.si').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));var el=document.querySelector('[data-p="'+p+'"]');if(el)el.classList.add('on');document.getElementById('pg-'+p).classList.add('on');document.getElementById('PT').textContent=T[p]||p}
-document.querySelectorAll('.si').forEach(s=>s.addEventListener('click',function(){nav(this.dataset.p)}));
-document.querySelectorAll('.mchip').forEach(c=>c.addEventListener('click',function(){this.classList.toggle('on')}));
+/* the way in and out */
+const enter = () => { $('#door').hidden = true; $('#app').hidden = false; };
+$('#first').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#ask').value.trim();
+  enter(); go('scan'); scrollTo(0, 0);
+  if (name) { $('#domain').value = name; $('#scan').requestSubmit(); }
+});
+$('#look').addEventListener('click', () => { enter(); go('scan'); scrollTo(0, 0); });
+const leave = () => { $('#app').hidden = true; $('#door').hidden = false; scrollTo(0, 0); };
+// the tour shows the console, so it opens it first
+document.addEventListener('click', e => {
+  const button = e.target.closest('[data-tour]');
+  if (!button) return;
+  if ($('#app').hidden || $('#pg-scan').hidden) { e.preventDefault(); e.stopImmediatePropagation(); enter(); go('scan'); setTimeout(() => button.click()); }
+}, true);
 
-var CON=document.getElementById('C'),STA=document.getElementById('ST'),tScans=0,tFinds=0;
-function log(m,c){var s=document.createElement('span');s.style.color='var(--'+(c||'text2')+')';s.textContent=m;CON.appendChild(s);CON.appendChild(document.createTextNode('\n'));CON.scrollTop=CON.scrollHeight}
-function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
-async function FJ(u,t){var c=new AbortController;var tm=setTimeout(()=>c.abort(),t||15000);try{var r=await fetch(u,{signal:c.signal});clearTimeout(tm);return await r.json()}catch(e){clearTimeout(tm);throw e}}
-
-// ═══ SCAN MODULES ═══
-async function mDNS(d){log('[DNS] dns.google...','gold');var r='',n=0;for(var i=0,ts=['A','AAAA','MX','NS','TXT','SOA','CNAME','CAA'];i<ts.length;i++){try{var j=await FJ('https://dns.google/resolve?name='+encodeURIComponent(d)+'&type='+ts[i]);for(var k=0;k<(j.Answer||[]).length;k++){var v=j.Answer[k].data,cl='';if(ts[i]==='TXT'&&(v.indexOf('v=spf1')>-1||v.indexOf('v=DMARC1')>-1))cl=' good';if(ts[i]==='CAA')cl=' good';r+='<div class="rr"><span class="rk">'+ts[i]+'</span><span class="rv'+cl+'">'+esc(v)+'</span></div>';n++;if(n<=6)log('  '+ts[i]+' → '+v.substring(0,60),'green')}}catch(e){}}if(n>6)log('  +'+(n-6)+' more','cyan');log('  ✓ '+n+' records','green');return{t:'DNS Records',h:r,n:n}}
-async function mSub(d){log('[CT] crt.sh...','gold');try{var j=await FJ('https://crt.sh/?q=%25.'+encodeURIComponent(d)+'&output=json',30000);var s={};for(var i=0;i<j.length;i++){[j[i].common_name||'',j[i].name_value||''].forEach(f=>f.split('\n').forEach(n=>{n=n.trim().toLowerCase().replace(/^\*\./,'');if(n.length>0&&n.length<200&&n.indexOf(d)>-1&&n!==d)s[n]=true}))};var k=Object.keys(s).sort(),items='';for(var i=0;i<k.length&&i<80;i++){items+='<li>'+esc(k[i])+'</li>';if(i<5)log('  '+k[i],'green')}if(k.length>5)log('  +'+(k.length-5)+' more','cyan');log('  ✓ '+k.length+' subdomains','green');return{t:'Subdomains (CT)',h:'<ul class="rl">'+items+'</ul>',n:k.length}}catch(e){log('  ⚠ timeout','gold');return{t:'Subdomains',h:'',n:0}}}
-async function mIP(d){log('[IP] ipwho.is...','gold');var ip=d,r='',n=0;if(!/^\d+\.\d+\.\d+\.\d+$/.test(d)){try{var j=await FJ('https://dns.google/resolve?name='+encodeURIComponent(d)+'&type=A');if(j.Answer&&j.Answer.length)ip=j.Answer[0].data,r+='<div class="rr"><span class="rk">Resolved</span><span class="rv">'+d+' → '+ip+'</span></div>',n++}catch(e){}}try{var j=await FJ('https://ipwho.is/'+encodeURIComponent(ip));if(j.success){var em=(j.flag&&j.flag.emoji)||'';[['IP',j.ip],['Country',(j.country||'')+' '+em],['City',j.city],['ISP',j.connection?j.connection.isp:''],['ASN',j.connection?'AS'+j.connection.asn:'']].forEach(f=>{if(f[1]&&f[1]!='undefined'&&f[1]!='null'&&f[1]!=''){r+='<div class="rr"><span class="rk">'+f[0]+'</span><span class="rv">'+esc(String(f[1]))+'</span></div>';log('  '+f[0]+': '+f[1],'green');n++}})}}catch(e){}return{t:'IP & Geolocation',h:r,n:n}}
-async function mSH(d){log('[SHODAN] internetdb.shodan.io...','gold');var ip=d;if(!/^\d+\.\d+\.\d+\.\d+$/.test(d)){try{var j=await FJ('https://dns.google/resolve?name='+encodeURIComponent(d)+'&type=A');if(j.Answer&&j.Answer.length)ip=j.Answer[0].data}catch(e){}}try{var j=await FJ('https://internetdb.shodan.io/'+ip);var r='',n=0;if(j.ports&&j.ports.length){r+='<div class="rr"><span class="rk">Ports ('+j.ports.length+')</span><span class="rv warn">'+j.ports.slice(0,20).join(', ')+'</span></div>';log('  Ports: '+j.ports.length,'gold');n++}if(j.hostnames&&j.hostnames.length){for(var i=0;i<Math.min(j.hostnames.length,6);i++){r+='<div class="rr"><span class="rk">Host</span><span class="rv">'+esc(j.hostnames[i])+'</span></div>';n++}log('  Hosts: '+j.hostnames.length,'green')}if(j.vulns&&j.vulns.length){for(var i=0;i<j.vulns.length;i++){r+='<div class="rr"><span class="rk">CVE</span><span class="rv bad">'+esc(j.vulns[i])+'</span></div>';n++}log('  ⚠ CVEs: '+j.vulns.length,'red')}else{r+='<div class="rr"><span class="rk">Vulns</span><span class="rv good">None</span></div>';n++}return{t:'Shodan InternetDB',h:r,n:n}}catch(e){return{t:'Shodan',h:'',n:0}}}
-async function mEM(d){log('[EMAIL] SPF/DMARC/DKIM...','gold');var r='',n=0,issues=0;try{var j=await FJ('https://dns.google/resolve?name='+encodeURIComponent(d)+'&type=MX');if(j.Answer&&j.Answer.length){j.Answer.forEach(a=>{r+='<div class="rr"><span class="rk">MX</span><span class="rv good">'+esc(a.data)+'</span></div>';n++})}else{r+='<div class="rr"><span class="rk">MX</span><span class="rv warn">None</span></div>';issues++;n++}}catch(e){}try{var j=await FJ('https://dns.google/resolve?name='+encodeURIComponent(d)+'&type=TXT');var spf=false;(j.Answer||[]).forEach(a=>{if(a.data.indexOf('v=spf1')>-1){r+='<div class="rr"><span class="rk">SPF</span><span class="rv good">'+esc(a.data)+'</span></div>';spf=true;n++}});if(!spf){r+='<div class="rr"><span class="rk">SPF</span><span class="rv bad">NOT FOUND</span></div>';issues++;n++}}catch(e){}try{var j=await FJ('https://dns.google/resolve?name=_dmarc.'+encodeURIComponent(d)+'&type=TXT');var dm=false;(j.Answer||[]).forEach(a=>{if(a.data.indexOf('v=DMARC1')>-1){r+='<div class="rr"><span class="rk">DMARC</span><span class="rv good">'+esc(a.data.substring(0,60))+'</span></div>';dm=true;n++}});if(!dm){r+='<div class="rr"><span class="rk">DMARC</span><span class="rv bad">NOT FOUND</span></div>';issues++;n++}}catch(e){}var sels=['default','google','selector1','selector2','k1','mail','dkim','s1','s2','mandrill'],dk=0;for(var i=0;i<sels.length;i++){try{var j=await FJ('https://dns.google/resolve?name='+sels[i]+'._domainkey.'+encodeURIComponent(d)+'&type=TXT',8000);if(j.Answer&&j.Answer.length){r+='<div class="rr"><span class="rk">DKIM ('+sels[i]+')</span><span class="rv good">Found</span></div>';dk++;n++}}catch(e){}}if(!dk){r+='<div class="rr"><span class="rk">DKIM</span><span class="rv bad">0/10</span></div>';issues++;n++}var sc=issues===0?'STRONG':issues>2?'WEAK':'MODERATE',cl=issues===0?'good':issues>2?'bad':'warn';r+='<div class="rr"><span class="rk">Score</span><span class="rv '+cl+'">'+sc+'</span></div>';n++;return{t:'Email Security',h:r,n:n}}
-async function mWH(d){log('[WHOIS] rdap.org...','gold');var r='',n=0;try{var j=await FJ('https://rdap.org/domain/'+encodeURIComponent(d));if(j.ldhName){r+='<div class="rr"><span class="rk">Domain</span><span class="rv">'+esc(j.ldhName)+'</span></div>';n++}if(j.status){r+='<div class="rr"><span class="rk">Status</span><span class="rv good">'+esc(j.status.slice(0,3).join(', '))+'</span></div>';n++}(j.events||[]).forEach(e=>{r+='<div class="rr"><span class="rk">'+esc(e.eventAction)+'</span><span class="rv">'+esc(e.eventDate)+'</span></div>';n++});(j.nameservers||[]).forEach(ns=>{r+='<div class="rr"><span class="rk">NS</span><span class="rv">'+esc(ns.ldhName||'')+'</span></div>';n++})}catch(e){}return{t:'WHOIS / RDAP',h:r,n:n}}
-async function mHD(d){log('[HEADERS] https://'+d+'...','gold');var r='',n=0,p=0;try{var res=await fetch('https://'+d,{redirect:'follow',signal:AbortSignal.timeout(12000)});r+='<div class="rr"><span class="rk">Status</span><span class="rv">'+res.status+'</span></div>';n++;['strict-transport-security','content-security-policy','x-frame-options','x-content-type-options','referrer-policy','permissions-policy','x-xss-protection'].forEach(h=>{var v=res.headers.get(h);r+='<div class="rr"><span class="rk">'+h+'</span><span class="rv '+(v?'good':'bad')+'">'+(v?esc(v.substring(0,50)):'NOT SET')+'</span></div>';if(v)p++;n++});r+='<div class="rr"><span class="rk">Score</span><span class="rv '+(p>=5?'good':p<=2?'bad':'warn')+'">'+p+'/7</span></div>';n++}catch(e){r+='<div class="rr"><span class="rk">Note</span><span class="rv warn">CORS restricted</span></div>';n++}return{t:'HTTP Headers',h:r,n:n}}
-
-// MAIN SCAN
-document.getElementById('SB').addEventListener('click',async function(){var t=document.getElementById('T').value.trim();if(!t)return;var btn=this,mods=[];document.querySelectorAll('.mchip.on').forEach(c=>mods.push(c.dataset.m));if(!mods.length)return;
-btn.disabled=true;btn.textContent='SCANNING...';STA.textContent='Scanning...';CON.innerHTML='';document.getElementById('SR').innerHTML='';document.getElementById('SM').innerHTML='';
-log('PublicEye v3.0 — LIVE SCAN','gold');log('[*] Target: '+t,'cyan');log('[*] Modules: '+mods.length,'cyan');log('');
-var cards=[],total=0,map={dns:mDNS,sub:mSub,ip:mIP,sh:mSH,em:mEM,wh:mWH,hd:mHD};
-for(var i=0;i<mods.length;i++){var fn=map[mods[i]];if(!fn)continue;try{var r=await fn(t);cards.push(r);total+=r.n;log('')}catch(e){log('[ERR] '+e.message,'red');log('')}}
-log('✓ COMPLETE — '+total+' findings','green');tScans++;tFinds+=total;document.getElementById('DS').textContent=tScans;document.getElementById('DF').textContent=tFinds;
-document.getElementById('SM').innerHTML='<div class="mg"><div class="mc mc-g"><div class="mv" style="color:var(--gold)">'+total+'</div><div class="ml">Findings</div></div><div class="mc mc-n"><div class="mv" style="color:var(--green)">'+mods.length+'</div><div class="ml">Modules</div></div><div class="mc mc-c"><div class="mv" style="color:var(--cyan)">LIVE</div><div class="ml">Real Data</div></div><div class="mc mc-p"><div class="mv" style="color:var(--green)">'+cards.length+'</div><div class="ml">Sources</div></div></div>';
-var ch='';cards.forEach(c=>ch+='<div class="rc"><div class="rct">'+c.t+' <em>'+c.n+'</em></div>'+c.h+'</div>');
-document.getElementById('SR').innerHTML='<div class="rg">'+ch+'</div>';btn.disabled=false;btn.textContent='⚡ SCAN';STA.textContent='Complete — '+total});
-document.getElementById('T').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('SB').click()});
-
-// SHODAN STANDALONE
-document.getElementById('SHB').addEventListener('click',async function(){var ip=document.getElementById('SI').value.trim();if(!ip)return;this.disabled=true;this.textContent='...';
-try{var j=await FJ('https://internetdb.shodan.io/'+encodeURIComponent(ip));var h='<div class="mg5"><div class="mc mc-g"><div class="mv" style="color:var(--gold)">'+(j.ports?j.ports.length:0)+'</div><div class="ml">Ports</div></div><div class="mc mc-c"><div class="mv" style="color:var(--cyan)">'+(j.hostnames?j.hostnames.length:0)+'</div><div class="ml">Hosts</div></div><div class="mc mc-r"><div class="mv" style="color:var(--red)">'+(j.vulns?j.vulns.length:0)+'</div><div class="ml">CVEs</div></div><div class="mc mc-p"><div class="mv" style="color:var(--purple)">'+(j.cpes?j.cpes.length:0)+'</div><div class="ml">CPEs</div></div><div class="mc mc-n"><div class="mv" style="color:var(--green)">'+(j.tags?j.tags.join(','):'—')+'</div><div class="ml">Tags</div></div></div><div class="g2">';
-if(j.ports&&j.ports.length)h+='<div class="card"><div class="ct">Ports <em>'+j.ports.length+'</em></div><div style="font-family:var(--mono);font-size:.58rem;color:var(--gold);line-height:1.7;word-break:break-all">'+j.ports.join(', ')+'</div></div>';
-if(j.hostnames&&j.hostnames.length){h+='<div class="card"><div class="ct">Hostnames <em>'+j.hostnames.length+'</em></div><ul class="rl">';j.hostnames.forEach(x=>h+='<li>'+esc(x)+'</li>');h+='</ul></div>'}
-if(j.vulns&&j.vulns.length){h+='<div class="card"><div class="ct">CVEs <em>'+j.vulns.length+'</em></div><ul class="rl">';j.vulns.forEach(x=>h+='<li style="color:var(--red)">'+esc(x)+'</li>');h+='</ul></div>'}
-if(j.cpes&&j.cpes.length){h+='<div class="card"><div class="ct">CPEs <em>'+j.cpes.length+'</em></div><ul class="rl">';j.cpes.forEach(x=>h+='<li>'+esc(x)+'</li>');h+='</ul></div>'}
-h+='</div>';document.getElementById('SHR').innerHTML=h}catch(e){document.getElementById('SHR').innerHTML='<div class="card"><div style="color:var(--red)">'+esc(e.message)+'</div></div>'}this.disabled=false;this.textContent='LOOKUP'});
-
-// EMAIL STANDALONE
-document.getElementById('EB').addEventListener('click',async function(){var d=document.getElementById('EI').value.trim();if(!d)return;if(d.indexOf('@')>-1)d=d.split('@')[1];this.disabled=true;var r=await mEM(d);document.getElementById('ER').innerHTML='<div class="rc"><div class="rct">'+r.t+' <em>'+r.n+'</em></div>'+r.h+'</div>';this.disabled=false});
-
-// USERNAME
-// USERNAME (live probing)
-document.getElementById('UB').addEventListener('click',async function(){var u=document.getElementById('UI').value.trim();if(!u)return;this.disabled=true;this.textContent='PROBING...';
-var ps=[['GitHub','https://github.com/'+u],['Twitter/X','https://x.com/'+u],['LinkedIn','https://linkedin.com/in/'+u],['Instagram','https://instagram.com/'+u],['Facebook','https://facebook.com/'+u],['YouTube','https://youtube.com/@'+u],['Reddit','https://reddit.com/user/'+u],['TikTok','https://tiktok.com/@'+u],['Medium','https://medium.com/@'+u],['Mastodon','https://mastodon.social/@'+u],['Telegram','https://t.me/'+u],['Keybase','https://keybase.io/'+u],['HackerOne','https://hackerone.com/'+u],['Stack Overflow','https://stackoverflow.com/users/?q='+u],['DEV.to','https://dev.to/'+u],['Twitch','https://twitch.tv/'+u],['Spotify','https://open.spotify.com/user/'+u],['SoundCloud','https://soundcloud.com/'+u],['Pinterest','https://pinterest.com/'+u],['Flickr','https://flickr.com/people/'+u]];
-var h='<div class="mg"><div class="mc mc-g"><div class="mv" style="color:var(--gold)">'+esc(u)+'</div><div class="ml">Target</div></div><div class="mc mc-c"><div class="mv" style="color:var(--cyan)">'+ps.length+'</div><div class="ml">Platforms</div></div><div class="mc mc-n"><div class="mv" style="color:var(--green)">PROBING</div><div class="ml">Live checks</div></div><div class="mc mc-p"><div class="mv" style="color:var(--purple)">0</div><div class="ml">API Keys</div></div></div>';
-h+='<div class="card"><div class="ct">Profile Probing Results <em>'+ps.length+'</em></div><table><thead><tr><th>Platform</th><th>URL</th><th>Status</th></tr></thead><tbody>';
-ps.forEach(function(p,i){h+='<tr><td style="font-weight:600">'+p[0]+'</td><td style="font-family:var(--mono);font-size:.55rem"><a href="'+p[1]+'" target="_blank" style="color:var(--cyan);text-decoration:none">'+esc(p[1])+'</a></td><td id="probe_'+i+'" class="probe-wait" style="font-family:var(--mono);font-size:.55rem">checking...</td></tr>'});
-h+='</tbody></table></div>';document.getElementById('UR').innerHTML=h;
-// Try probing each URL (many will fail due to CORS but some work)
-ps.forEach(function(p,i){fetch(p[1],{mode:'no-cors',signal:AbortSignal.timeout(5000)}).then(function(){document.getElementById('probe_'+i).innerHTML='<span class="b bg">LIKELY EXISTS</span>';document.getElementById('probe_'+i).className='probe-ok'}).catch(function(){document.getElementById('probe_'+i).innerHTML='<span class="b bw">CHECK MANUALLY</span>';document.getElementById('probe_'+i).className='probe-fail'})});
-this.disabled=false;this.textContent='⚡ PROBE'});
-
-// TELEGRAM (inline iframe with tabs)
-function tgSearch(){var q=document.getElementById('TGI').value.trim();if(!q)return;var eq=encodeURIComponent(q);
-var sources=[['TGStat','https://tgstat.com/search?q='+eq],['Lyzem','https://lyzem.com/search?q='+eq]];
-var tabs='';sources.forEach(function(s,i){tabs+='<div class="ifr-tab'+(i===0?' on':'')+'" onclick="document.getElementById(\'TGF\').src=\''+s[1]+'\';document.querySelectorAll(\'#TGT .ifr-tab\').forEach(function(t){t.classList.remove(\'on\')});this.classList.add(\'on\')">'+s[0]+'</div>'});
-document.getElementById('TGT').innerHTML=tabs;
-document.getElementById('TGR').innerHTML='<div style="font-family:var(--mono);font-size:.55rem;color:var(--text3);margin:6px 0">Showing Telegram results for "'+esc(q)+'" inline — switch sources with tabs above</div>';
-document.getElementById('TGF').src=sources[0][1];document.getElementById('TGF').style.display='block'}
-
-// DARK WEB (inline via searx.be)
-function darkSearch(){var q=document.getElementById('DI').value.trim();if(!q)return;var eq=encodeURIComponent(q);
-var sources=[['SearX (Dark Web)','https://searx.be/search?q='+eq+'+site:onion.ly+OR+darknet+OR+.onion'],['SearX (Leaks)','https://searx.be/search?q='+eq+'+leaked+OR+breach+OR+pastebin']];
-var tabs='';sources.forEach(function(s,i){tabs+='<div class="ifr-tab'+(i===0?' on':'')+'" onclick="document.getElementById(\'DKF\').src=\''+s[1]+'\';document.querySelectorAll(\'#DKT .ifr-tab\').forEach(function(t){t.classList.remove(\'on\')});this.classList.add(\'on\')">'+s[0]+'</div>'});
-document.getElementById('DKT').innerHTML=tabs;
-document.getElementById('DR').innerHTML='<div style="font-family:var(--mono);font-size:.55rem;color:var(--text3);margin:6px 0">Searching dark web references for "'+esc(q)+'" via privacy search engine</div>';
-document.getElementById('DKF').src=sources[0][1];document.getElementById('DKF').style.display='block'}
-
-// SOCIAL MEDIA (inline iframe)
-function socialSearch(){var q=document.getElementById('SOI').value.trim();if(!q)return;var eq=encodeURIComponent(q);
-var sources=[['SearX Social','https://searx.be/search?q='+eq+'&categories=social+media'],['Phonebook.cz','https://phonebook.cz/search?query='+eq],['SearX General','https://searx.be/search?q='+eq]];
-var tabs='';sources.forEach(function(s,i){tabs+='<div class="ifr-tab'+(i===0?' on':'')+'" onclick="document.getElementById(\'SOF\').src=\''+s[1]+'\';document.querySelectorAll(\'#SOT .ifr-tab\').forEach(function(t){t.classList.remove(\'on\')});this.classList.add(\'on\')">'+s[0]+'</div>'});
-document.getElementById('SOT').innerHTML=tabs;
-document.getElementById('SOR').innerHTML='<div style="font-family:var(--mono);font-size:.55rem;color:var(--text3);margin:6px 0">Searching social media for "'+esc(q)+'" — switch sources with tabs</div>';
-document.getElementById('SOF').src=sources[0][1];document.getElementById('SOF').style.display='block'}
-
-// GOOGLE DORKS (generate + run inline via searx.be)
-function genDorks(){var d=document.getElementById('GI').value.trim();if(!d)return;
-var dorks=[
-['Exposed files','site:'+d+' filetype:pdf OR filetype:doc OR filetype:xls OR filetype:ppt'],
-['Login pages','site:'+d+' inurl:login OR inurl:signin OR inurl:admin'],
-['Config files','site:'+d+' filetype:env OR filetype:yml OR filetype:conf OR filetype:cfg'],
-['Database files','site:'+d+' filetype:sql OR filetype:db OR filetype:bak'],
-['Error messages','site:'+d+' "error" OR "warning" OR "fatal" OR "exception"'],
-['Sensitive dirs','site:'+d+' inurl:wp-admin OR inurl:phpmyadmin OR inurl:cpanel'],
-['Email addresses','site:'+d+' "@'+d+'" filetype:txt OR filetype:csv'],
-['Subdomains','site:*.'+d+' -www'],
-['S3 buckets','site:s3.amazonaws.com "'+d+'"'],
-['GitHub leaks','site:github.com "'+d+'" password OR secret OR api_key'],
-['Pastebin leaks','site:pastebin.com "'+d+'"'],
-['LinkedIn people','site:linkedin.com/in "'+d+'"'],
-['Open directories','intitle:"index of" site:'+d],
-['Shodan refs','site:shodan.io "'+d+'"']
+/* the list of modules */
+const MODULES = [
+  ['Answered on this page', [['scan', 'Domain check'], ['shodan', 'Ports on record'], ['email', 'Mail protection'], ['user', 'User name'], ['cert', 'New certificates']]],
+  ['Searched on other sites', [['social', 'Social media'], ['tg', 'Telegram'], ['dark', 'Dark web mentions'], ['dorks', 'Search queries'], ['wayback', 'Archived pages'], ['github', 'Code on GitHub'], ['crypto', 'Bitcoin address'], ['image', 'Images'], ['phone', 'Phone number']]],
+  ['For your notes', [['ioc', 'Cases and indicators'], ['feeds', 'Sources to follow'], ['who', 'Who is asked']]],
 ];
-var h='<div class="card"><div class="ct">Generated Dorks for '+esc(d)+' <em>'+dorks.length+'</em></div><table><thead><tr><th>Category</th><th>Dork</th><th>Run</th></tr></thead><tbody>';
-dorks.forEach(function(dk){h+='<tr><td style="font-weight:600">'+dk[0]+'</td><td style="font-family:var(--mono);font-size:.5rem;color:var(--gold)">'+esc(dk[1])+'</td><td><button class="sbtn" style="padding:2px 8px;font-size:.5rem" onclick="document.getElementById(\'GDF\').src=\'https://searx.be/search?q='+encodeURIComponent(dk[1])+'\';document.getElementById(\'GDF\').style.display=\'block\'">Run ▶</button></td></tr>'});
-h+='</tbody></table></div>';document.getElementById('GR').innerHTML=h}
+function go(id) {
+  for (const pg of $$('.pg')) pg.hidden = pg.id !== 'pg-' + id;
+  for (const b of $$('#list [data-p]')) b.dataset.p === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  $('#pick').value = id;
+}
+for (const [title, items] of MODULES) {
+  $('#list').append(make('h2', { textContent: title }), make('ul', {}, ...items.map(([id, name]) => {
+    const b = make('button', { type: 'button', textContent: name }); b.dataset.p = id; b.onclick = () => { go(id); scrollTo(0, 0); }; return make('li', {}, b);
+  })));
+  $('#pick').append(make('optgroup', { label: title }, ...items.map(([id, name]) => make('option', { value: id, textContent: name }))));
+}
+$('#pick').onchange = e => go(e.target.value);
+const out = make('button', { type: 'button', className: 'btn small leave', textContent: 'Front page' }); out.dataset.leave = '';
+$('#list').append(out);
+for (const b of $$('[data-leave]')) b.onclick = leave;
 
-// PHONE (inline search)
-function phoneLookup(){var p=document.getElementById('PI').value.trim();if(!p)return;
-document.getElementById('PR').innerHTML='<div style="font-family:var(--mono);font-size:.55rem;color:var(--text3);margin:6px 0">Searching for "'+esc(p)+'" — results displayed below</div>';
-document.getElementById('PHF').src='https://searx.be/search?q='+encodeURIComponent('"'+p+'" phone OR caller OR carrier');
-document.getElementById('PHF').style.display='block'}
+/* asking */
+async function ask(url, ms = 15000) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms);
+  try { return await (await fetch(url, { signal: stop.signal })).json(); } finally { clearTimeout(t); }
+}
+const dns = (name, type, ms) => ask('https://dns.google/resolve?name=' + enc(name) + '&type=' + type, ms).then(r => (r.Answer || []).map(a => String(a.data)));
+const isAddress = v => /^\d+\.\d+\.\d+\.\d+$/.test(v);
+const quiet = async (work, or) => { try { return await work(); } catch { return or; } };
 
-// IOC
-function addIOC(){var t=document.getElementById('iT').value,v=document.getElementById('iV').value.trim();if(!v)return;var colors={domain:'var(--gold)',ip:'var(--cyan)',hash:'var(--purple)',email:'var(--blue)',url:'var(--green)',cve:'var(--red)'};
-var el=document.createElement('div');el.className='ioc';el.innerHTML='<span class="ioc-t" style="color:'+colors[t]+'">'+t+'</span><span class="ioc-v">'+esc(v)+'</span><span class="b bw">Manual</span>';
-document.getElementById('iL').prepend(el);document.getElementById('iV').value='';document.getElementById('iC').textContent=document.getElementById('iL').children.length}
+// every question returns rows of [label, value, state], how many answers it counts, and a note where one is needed
+const QUESTIONS = {
+  dns: { ask: 'Which records does it publish?', who: 'dns.google', title: 'Records', unit: ['record', 'records'], async run(d) {
+    const rows = [];
+    for (const type of ['A', 'AAAA', 'MX', 'NS', 'TXT', 'SOA', 'CNAME', 'CAA'])
+      for (const v of await quiet(() => dns(d, type), [])) rows.push([type, v, type === 'CAA' || /v=spf1|v=DMARC1/.test(v) ? 'good' : '']);
+    return { rows };
+  } },
+  sub: { ask: 'Which names have certificates?', who: 'crt.sh', title: 'Names with certificates', unit: ['name', 'names'], async run(d) {
+    const found = new Set();
+    for (const c of await ask('https://crt.sh/?q=%25.' + enc(d) + '&output=json', 30000))
+      for (const n of ((c.common_name || '') + '\n' + (c.name_value || '')).split('\n').map(x => x.trim().toLowerCase().replace(/^\*\./, '')))
+        if (n && n.length < 200 && n.includes(d) && n !== d) found.add(n);
+    const names = [...found].sort();
+    return { names: names.slice(0, 80), count: names.length, note: names.length > 80 ? 'The first 80 of ' + names.length + ' are shown.' : '' };
+  } },
+  ip: { ask: 'Where is it hosted?', who: 'ipwho.is', title: 'Hosting', unit: ['answer', 'answers'], async run(d) {
+    const rows = []; let ip = d;
+    if (!isAddress(d)) { const [first] = await quiet(() => dns(d, 'A'), []); if (first) { ip = first; rows.push(['Resolves to', ip]); } }
+    const r = await quiet(() => ask('https://ipwho.is/' + enc(ip)), {});
+    if (r.success) for (const [k, v] of [['Address', ip === d && r.ip], ['Country', r.country], ['City', r.city], ['Provider', r.connection && r.connection.isp], ['Network', r.connection && r.connection.asn && 'AS' + r.connection.asn]]) if (v) rows.push([k, String(v)]);
+    return { rows };
+  } },
+  sh: { ask: 'Which ports were seen open?', who: 'Shodan InternetDB', title: 'Ports on record', unit: ['answer', 'answers'], async run(d) {
+    const ip = isAddress(d) ? d : (await quiet(() => dns(d, 'A'), []))[0] || d;
+    const r = await ask('https://internetdb.shodan.io/' + enc(ip)), rows = [];
+    if (r.ports && r.ports.length) rows.push(['Ports', r.ports.slice(0, 20).join(', '), 'warn']);
+    for (const h of (r.hostnames || []).slice(0, 6)) rows.push(['Host name', h]);
+    for (const v of r.vulns || []) rows.push(['Known fault', v, 'bad']);
+    if (rows.length && !(r.vulns || []).length) rows.push(['Known faults', 'None on record', 'good']);
+    return { rows };
+  } },
+  em: { ask: 'Can others send mail in its name?', who: 'dns.google', title: 'Mail protection', unit: ['answer', 'answers'], run: mail },
+  wh: { ask: 'When was it registered, and until when?', who: 'rdap.org', title: 'Registration', unit: ['answer', 'answers'], async run(d) {
+    const r = await ask('https://rdap.org/domain/' + enc(d)), rows = [];
+    if (r.ldhName) rows.push(['Domain', r.ldhName]);
+    if (r.status) rows.push(['Status', r.status.slice(0, 3).join(', ')]);
+    for (const e of r.events || []) rows.push([say(e.eventAction), String(e.eventDate).slice(0, 10)]);
+    for (const n of r.nameservers || []) rows.push(['Name server', n.ldhName || '']);
+    return { rows };
+  } },
+  hd: { ask: 'Which security headers does it send?', who: 'The site itself', title: 'Security headers', unit: ['answer', 'answers'], async run(d) {
+    const note = 'A browser is shown only the headers a site chooses to share with other pages, so a header that is missing here may still be there. The command line tool reads them all.';
+    try {
+      const r = await fetch('https://' + d, { redirect: 'follow', signal: AbortSignal.timeout(12000) }), rows = [['Status', String(r.status)]];
+      for (const h of ['strict-transport-security', 'content-security-policy', 'x-frame-options', 'x-content-type-options', 'referrer-policy', 'permissions-policy', 'x-xss-protection']) { const v = r.headers.get(h); rows.push([h, v ? v.slice(0, 50) : 'Not shown to the browser', v ? 'good' : '']); }
+      return { rows, note, word: rows.filter(r => r[2]).length + ' of 7 shown' };
+    } catch { return { rows: [], word: 'Not readable', note: 'The site does not let other pages read its answer, which is usual. The command line tool reads the headers.' }; }
+  } },
+};
+const say = s => (s = String(s || ''), s.charAt(0).toUpperCase() + s.slice(1));
 
-// CERTSTREAM
-var csWS=null,csT=0,csM=0,csA=0;
-document.getElementById('CSB').addEventListener('click',function(){if(csWS&&csWS.readyState===WebSocket.OPEN){csWS.close();this.textContent='▶ START';document.getElementById('CW').textContent='STOPPED';return}
-var feed=document.getElementById('CFD');feed.innerHTML='';var filter=document.getElementById('CF').value.toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);
-this.textContent='■ STOP';document.getElementById('CW').textContent='CONNECTING...';
-try{csWS=new WebSocket('wss://certstream.calidog.io/');
-csWS.onopen=()=>{document.getElementById('CW').textContent='CONNECTED';document.getElementById('CW').style.color='var(--green)'};
-csWS.onmessage=e=>{try{var d=JSON.parse(e.data);if(d.message_type!=='certificate_update')return;var c=d.data.leaf_cert,cn=c.subject.CN||'',sans=(c.extensions&&c.extensions.subjectAltName)||[],iss=(c.issuer&&c.issuer.O)||'';
-csT++;document.getElementById('CC').textContent=csT;
-var all=[cn].concat(sans).join(' ').toLowerCase(),matched=false;filter.forEach(f=>{if(all.indexOf(f)>-1)matched=true});
-if(matched){csM++;document.getElementById('CM').textContent=csM;var phish=['login','secure','verify','account','signin','banking'],isP=false;phish.forEach(p=>{if(all.indexOf(p)>-1)isP=true});if(isP){csA++;document.getElementById('CA').textContent=csA}
-var item=document.createElement('div');item.className='cs-i';item.innerHTML='<span class="cs-t">'+new Date().toLocaleTimeString()+'</span><span style="color:'+(isP?'var(--red)':'var(--gold)')+'">'+esc(cn)+'</span><span style="color:var(--text3);font-size:.45rem;margin-left:auto">'+esc(iss)+(isP?' ⚠':'')+'</span>';
-feed.insertBefore(item,feed.firstChild);if(feed.children.length>500)feed.removeChild(feed.lastChild)}}catch(err){}};
-csWS.onclose=()=>{document.getElementById('CW').textContent='OFFLINE';document.getElementById('CW').style.color='var(--red)';document.getElementById('CSB').textContent='▶ START'}}catch(err){document.getElementById('CW').textContent='FAILED'}});
+async function mail(d) {
+  const rows = []; let there = 0;
+  const mx = await quiet(() => dns(d, 'MX'), []);
+  if (mx.length) { there++; for (const v of mx) rows.push(['Mail server', v]); } else rows.push(['Mail server', 'None found', 'warn']);
+  const spf = (await quiet(() => dns(d, 'TXT'), [])).filter(v => v.includes('v=spf1'));
+  if (spf.length) { there++; for (const v of spf) rows.push(['SPF', v, 'good']); } else rows.push(['SPF', 'None found', 'bad']);
+  const dmarc = (await quiet(() => dns('_dmarc.' + d, 'TXT'), [])).filter(v => v.includes('v=DMARC1')), watching = dmarc.some(v => /[;\s]p=none/i.test(v));
+  if (dmarc.length) { there++; for (const v of dmarc) rows.push(['DMARC', v, watching ? 'warn' : 'good']); } else rows.push(['DMARC', 'None found', 'bad']);
+  const keys = [];
+  for (const s of ['default', 'google', 'selector1', 'selector2', 'k1', 'mail', 'dkim', 's1', 's2', 'mandrill']) if ((await quiet(() => dns(s + '._domainkey.' + d, 'TXT', 8000), [])).length) keys.push(s);
+  if (keys.length) { there++; rows.push(['DKIM', 'Found under ' + keys.join(', '), 'good']); } else rows.push(['DKIM', 'None of 10 usual names answered', 'warn']);
+  rows.push(['In place', there + ' of 4', there === 4 ? 'good' : there < 2 ? 'bad' : 'warn']);
+  return { rows, word: there + ' of 4', note: watching ? 'DMARC here is set to p=none: it reports forged mail and does not stop it.' : '' };
+}
 
-// LOAD KEYS
-try{['KS','KV','KH','KT','KA'].forEach(k=>{var v=localStorage.getItem(k);if(v)document.getElementById(k).value=v})}catch(e){}
+/* showing the answers */
+function card(title, who, r) {
+  const el = make('section', { className: 'card' }, make('h2', {}, title, make('span', { textContent: who })));
+  if (r.names && r.names.length) el.append(make('ul', {}, ...r.names.map(n => make('li', { textContent: n }))));
+  if (r.rows && r.rows.length) el.append(make('dl', {}, ...r.rows.map(([k, v, state]) => make('div', {}, make('dt', { textContent: k }), make('dd', { textContent: v, className: state || '' })))));
+  if (r.failed) el.append(make('p', { textContent: 'The service did not answer. Try again in a while.' }));
+  else if (!r.note && !(r.rows || []).length && !(r.names || []).length) el.append(make('p', { textContent: 'Nothing on record.' }));
+  if (r.note) el.append(make('p', { textContent: r.note }));
+  return el;
+}
+const amount = (q, r) => { if (r.failed) return 'No answer'; if (r.word) return r.word; const n = r.count ?? (r.names || r.rows || []).length; return n + ' ' + q.unit[n === 1 ? 0 : 1]; };
+for (const [id, q] of Object.entries(QUESTIONS)) {
+  const li = make('li', {}, make('label', {}, make('input', { type: 'checkbox', checked: true, value: id }), q.ask), make('span', { textContent: q.who }), make('b'));
+  li.id = 'ask-' + id; $('#asks').append(li);
+}
+const mark = (id, text) => { $('#ask-' + id + ' b').textContent = text; };
+
+const SAMPLE = {
+  dns: { rows: [['A', '192.0.2.10'], ['AAAA', '2001:db8::10'], ['MX', '10 mail.example.com.'], ['NS', 'ns1.example.com.'], ['NS', 'ns2.example.com.'], ['TXT', 'v=spf1 include:_spf.example.com ~all', 'good'], ['CAA', '0 issue "ca.example"', 'good']] },
+  sub: { names: ['login.example.com', 'mail.example.com', 'old-portal.example.com', 'portal.example.com', 'test-api.example.com', 'vpn.example.com'] },
+  ip: { rows: [['Resolves to', '192.0.2.10'], ['Country', 'Kuwait'], ['City', 'Kuwait City'], ['Provider', 'Example Hosting'], ['Network', 'AS64500']] },
+  sh: { rows: [['Ports', '22, 80, 443, 8443', 'warn'], ['Host name', 'portal.example.com'], ['Known fault', 'CVE-2024-6387', 'bad']] },
+  em: { word: '4 of 4', rows: [['Mail server', '10 mail.example.com.'], ['SPF', 'v=spf1 include:_spf.example.com ~all', 'good'], ['DMARC', 'v=DMARC1; p=none; rua=mailto:dmarc@example.com', 'warn'], ['DKIM', 'Found under selector1', 'good'], ['In place', '4 of 4', 'good']], note: 'DMARC here is set to p=none: it reports forged mail and does not stop it.' },
+  wh: { rows: [['Domain', 'example.com'], ['Status', 'client transfer prohibited'], ['Registration', '2009-04-12'], ['Expiration', '2027-04-12'], ['Name server', 'ns1.example.com'], ['Name server', 'ns2.example.com']] },
+  hd: { word: 'Not readable', rows: [], note: 'The site does not let other pages read its answer, which is usual. The command line tool reads the headers.' },
+};
+function sample() {
+  $('#demo').hidden = false; $('#said').textContent = ''; $('#answers').replaceChildren();
+  for (const [id, r] of Object.entries(SAMPLE)) { const q = QUESTIONS[id]; mark(id, amount(q, r)); $('#answers').append(card(q.title, q.who, r)); }
+}
+$('#sample').onclick = () => { $('#domain').value = 'example.com'; sample(); };
+$('#domain').value = 'example.com'; sample();
+
+const bare = v => v.trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/[/?#].*$/, '');
+$('#scan').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = bare($('#domain').value), button = e.submitter || $('#scan .first'), said = $('#said');
+  if (!d) { $('#domain').focus(); return; }
+  const picked = $$('#asks input:checked').map(i => i.value);
+  if (!picked.length) { said.textContent = 'Tick at least one question.'; return; }
+  button.disabled = true; button.textContent = 'Asking'; $('#demo').hidden = true; $('#answers').replaceChildren(); said.textContent = 'Asking about ' + d + '.';
+  for (const id of Object.keys(QUESTIONS)) mark(id, '');
+  let answered = 0;
+  for (const id of picked) {
+    const q = QUESTIONS[id]; mark(id, 'Asking');
+    const r = await quiet(() => q.run(d), { failed: true });
+    mark(id, amount(q, r)); if (!r.failed) answered++;
+    $('#answers').append(card(q.title, q.who, r));
+  }
+  said.textContent = answered + ' of ' + picked.length + ' questions about ' + d + ' were answered.';
+  button.disabled = false; button.textContent = 'Check';
+});
+
+/* searches that open on another site: in a frame with a tab for each source, and a link for when the site refuses to be framed */
+function frame(box, sources, word) {
+  const link = make('a', { target: '_blank', rel: 'noopener noreferrer', textContent: 'open it in a new tab' });
+  const view = make('iframe', { title: 'Search results', referrerPolicy: 'no-referrer' });
+  const tabs = make('div', { className: 'tabs' }); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Search sites');
+  const show = i => { [...tabs.children].forEach((b, n) => b.setAttribute('aria-selected', n === i)); link.href = view.src = sources[i][1]; };
+  sources.forEach(([name], i) => { const b = make('button', { type: 'button', textContent: name, onclick: () => show(i) }); b.setAttribute('role', 'tab'); tabs.append(b); });
+  show(0);
+  box.replaceChildren(tabs, make('p', {}, 'Results for ' + word + '. If the frame stays empty, ', link, '.'), view);
+}
+const searx = (q, more = '') => 'https://searx.be/search?q=' + enc(q) + more;
+const open = url => window.open(url, '_blank', 'noopener,noreferrer');
+const DORKS = d => [
+  ['Documents', `site:${d} filetype:pdf OR filetype:doc OR filetype:xls OR filetype:ppt`],
+  ['Sign in pages', `site:${d} inurl:login OR inurl:signin OR inurl:admin`],
+  ['Settings files', `site:${d} filetype:env OR filetype:yml OR filetype:conf OR filetype:cfg`],
+  ['Database files', `site:${d} filetype:sql OR filetype:db OR filetype:bak`],
+  ['Error messages', `site:${d} "error" OR "warning" OR "fatal" OR "exception"`],
+  ['Admin pages', `site:${d} inurl:wp-admin OR inurl:phpmyadmin OR inurl:cpanel`],
+  ['Email addresses', `site:${d} "@${d}" filetype:txt OR filetype:csv`],
+  ['Subdomains', `site:*.${d} -www`],
+  ['Storage buckets', `site:s3.amazonaws.com "${d}"`],
+  ['Keys on GitHub', `site:github.com "${d}" password OR secret OR api_key`],
+  ['Pastes', `site:pastebin.com "${d}"`],
+  ['Staff on LinkedIn', `site:linkedin.com/in "${d}"`],
+  ['Listed folders', `intitle:"index of" site:${d}`],
+  ['Shodan pages', `site:shodan.io "${d}"`],
+];
+const SITES = u => [['GitHub', 'https://github.com/' + u], ['X', 'https://x.com/' + u], ['LinkedIn', 'https://linkedin.com/in/' + u], ['Instagram', 'https://instagram.com/' + u], ['Facebook', 'https://facebook.com/' + u], ['YouTube', 'https://youtube.com/@' + u], ['Reddit', 'https://reddit.com/user/' + u], ['TikTok', 'https://tiktok.com/@' + u], ['Medium', 'https://medium.com/@' + u], ['Mastodon', 'https://mastodon.social/@' + u], ['Telegram', 'https://t.me/' + u], ['Keybase', 'https://keybase.io/' + u], ['HackerOne', 'https://hackerone.com/' + u], ['Stack Overflow', 'https://stackoverflow.com/users/?q=' + u], ['DEV', 'https://dev.to/' + u], ['Twitch', 'https://twitch.tv/' + u], ['Spotify', 'https://open.spotify.com/user/' + u], ['SoundCloud', 'https://soundcloud.com/' + u], ['Pinterest', 'https://pinterest.com/' + u], ['Flickr', 'https://flickr.com/people/' + u]];
+const table = (heads, rows) => make('div', { className: 'sheet part' }, make('table', { className: 'wide' },
+  make('thead', {}, make('tr', {}, ...heads.map(h => make('th', { scope: 'col', textContent: h })))),
+  make('tbody', {}, ...rows.map(cells => make('tr', {}, ...cells.map((c, i) => { const cell = make(i ? 'td' : 'th'); if (!i) cell.scope = 'row'; cell.append(c); return cell; }))))));
+
+const ASK = {
+  async shodan(v, page) {
+    const box = page.querySelector('[data-out]');
+    let r; try { r = await ask('https://internetdb.shodan.io/' + enc(v)); } catch { box.replaceChildren(card('Ports on record', 'Shodan InternetDB', { failed: true })); return; }
+    const n = k => (r[k] || []).length;
+    if (!n('ports') && !n('hostnames')) { box.replaceChildren(card('Ports on record', 'Shodan InternetDB', { note: 'There is no record of this address.' })); return; }
+    const figure = (k, x) => make('div', {}, make('dt', { textContent: k }), make('dd', { textContent: x }));
+    const lists = [['Ports', r.ports, 'warn'], ['Host names', r.hostnames], ['Known faults', r.vulns, 'bad'], ['Products', r.cpes], ['Tags', r.tags]].filter(l => l[1] && l[1].length);
+    box.replaceChildren(make('dl', { className: 'figures' }, figure('Ports', n('ports')), figure('Host names', n('hostnames')), figure('Known faults', n('vulns')), figure('Products', n('cpes'))),
+      make('div', { className: 'answers' }, ...lists.map(([t, l, state]) => make('section', { className: 'card' }, make('h2', { textContent: t }), make('ul', {}, ...l.map(x => make('li', { textContent: x, className: state || '' })))))));
+  },
+  async email(v, page) {
+    const d = bare(v.split('@').pop()), r = await quiet(() => mail(d), { failed: true });
+    page.querySelector('[data-out]').replaceChildren(card('Mail protection of ' + d, 'dns.google', r));
+  },
+  async user(v, page) {
+    const sites = SITES(enc(v)), cells = sites.map(() => make('span', { textContent: 'Asking' }));
+    page.querySelector('[data-out]').replaceChildren(table(['Site', 'Address of the page', 'What happened'], sites.map(([name, url], i) => [name, make('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: url.replace('https://', '') }), cells[i]])));
+    await Promise.all(sites.map(([, url], i) => fetch(url, { mode: 'no-cors', signal: AbortSignal.timeout(5000) }).then(() => { cells[i].textContent = 'Answered, open it to see'; }, () => { cells[i].textContent = 'Did not answer, open it to see'; })));
+  },
+  social(v, page) { frame(page.querySelector('[data-frame]'), [['SearX, social media', searx(v, '&categories=social+media')], ['Phonebook.cz', 'https://phonebook.cz/search?query=' + enc(v)], ['SearX, all pages', searx(v)]], v); },
+  tg(v, page) { frame(page.querySelector('[data-frame]'), [['TGStat', 'https://tgstat.com/search?q=' + enc(v)], ['Lyzem', 'https://lyzem.com/search?q=' + enc(v)]], v); },
+  dark(v, page) { frame(page.querySelector('[data-frame]'), [['Onion addresses', searx(v, '+site:onion.ly+OR+darknet+OR+.onion')], ['Leaks', searx(v, '+leaked+OR+breach+OR+pastebin')]], v); },
+  image(v, page) { frame(page.querySelector('[data-frame]'), [['SearX, images', searx(v, '&categories=images')]], v); },
+  phone(v, page) { frame(page.querySelector('[data-frame]'), [['SearX', searx('"' + v + '" phone OR caller OR carrier')]], v); },
+  dorks(v, page) {
+    const d = bare(v), box = page.querySelector('[data-frame]');
+    page.querySelector('[data-out]').replaceChildren(table(['What it looks for', 'The query', ''], DORKS(d).map(([name, q]) => [name, make('code', { textContent: q }), make('button', { type: 'button', className: 'btn small', textContent: 'Search', onclick: () => { frame(box, [['SearX', searx(q)]], name.toLowerCase()); box.scrollIntoView({ block: 'start' }); } })])));
+  },
+  wayback(v) { open('https://web.archive.org/web/*/' + encodeURI(v.trim())); },
+  github(v) { open('https://github.com/search?type=code&q=' + enc(v)); },
+  crypto(v) { open('https://www.blockchain.com/explorer/addresses/btc/' + enc(v)); },
+};
+for (const form of $$('[data-ask]')) form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const field = form.querySelector('input'), v = field.value.trim(), b = form.querySelector('.first');
+  if (!v) { field.focus(); return; }
+  b.disabled = true; try { await ASK[form.dataset.ask](v, form.closest('.pg')); } finally { b.disabled = false; }
+});
+$('[data-also="addresses"]').onclick = e => {
+  const page = e.target.closest('.pg'), field = page.querySelector('input'), v = field.value.trim();
+  if (v) frame(page.querySelector('[data-frame]'), [['Phonebook.cz', 'https://phonebook.cz/search?query=' + enc(v)]], v); else field.focus();
+};
+
+/* cases and indicators */
+const KINDS = { domain: 'Domain', ip: 'Address', hash: 'Hash', email: 'Email', url: 'Link', cve: 'CVE' };
+const CASES = [
+  ['Fake sign in pages that imitate a bank', 'Critical, opened 8 March', [['domain', 'kw-bank-login.example', 'Phishing page'], ['domain', 'demobank-a-secure-update.example', 'Phishing page'], ['domain', 'demobank-b-verify.example', 'Phishing page'], ['ip', '192.0.2.34', 'Hosts the pages'], ['ip', '198.51.100.142', 'Hosts the pages'], ['hash', 'a3f2b8c1d4e5f678', 'Phishing kit']]],
+  ['Pages that ask for one time codes in Arabic', 'High, opened 5 March', [['domain', 'demotel-a-rewards.example', 'Suspicious'], ['domain', 'central-bank-notice.example', 'Receives the codes'], ['hash', 'b7d4e2f1a3c50689', 'Dropper']]],
+  ['What a search of our own names turned up', 'Medium, opened 1 March', [['ip', '203.0.113.89', 'Looks around'], ['ip', '203.0.113.67', 'Scans ports'], ['hash', 'c9e1d3f5b7a20486', 'Web shell']]],
+];
+const added = [];
+function cases() {
+  const list = [...(added.length ? [['Added by you', added.length + (added.length === 1 ? ' indicator' : ' indicators'), added]] : []), ...CASES];
+  $('#cases').replaceChildren(...list.map(([title, level, rows]) => make('section', { className: 'card' }, make('h2', {}, title, make('span', { textContent: level })), make('dl', {}, ...rows.map(([k, v, what]) => make('div', {}, make('dt', { textContent: KINDS[k] }), make('dd', {}, v, ...(what ? [make('span', { className: 'dim', textContent: ', ' + what.toLowerCase() })] : []))))))));
+}
+$('#keep').addEventListener('submit', e => { e.preventDefault(); const v = $('#value').value.trim(); if (!v) { $('#value').focus(); return; } added.unshift([$('#kind').value, v, '']); $('#value').value = ''; cases(); });
+cases();
+
+/* new certificates */
+let feed = null, seen = 0, matched = 0, marked = 0;
+const SIGNS = ['login', 'secure', 'verify', 'account', 'signin', 'banking'];
+$('#stream').addEventListener('submit', e => {
+  e.preventDefault();
+  const state = $('#state'), button = $('#follow');
+  if (feed && feed.readyState < 2) { feed.close(); return; }
+  const words = $('#words').value.toLowerCase().split(',').map(w => w.trim()).filter(Boolean);
+  if (!words.length) { $('#words').focus(); return; }
+  $('#feed').replaceChildren(); state.textContent = 'Connecting'; button.textContent = 'Stop';
+  let was = false;
+  try { feed = new WebSocket('wss://certstream.calidog.io/'); } catch { state.textContent = 'No answer'; button.textContent = 'Start'; return; }
+  feed.onopen = () => { was = true; state.textContent = 'Connected'; };
+  feed.onclose = () => { state.textContent = was ? 'Stopped' : 'No answer'; button.textContent = 'Start'; };
+  feed.onmessage = m => {
+    let c; try { const d = JSON.parse(m.data); if (d.message_type !== 'certificate_update') return; c = d.data.leaf_cert; } catch { return; }
+    $('#seen').textContent = ++seen;
+    const name = (c.subject && c.subject.CN) || '', alt = c.extensions && c.extensions.subjectAltName, all = (name + ' ' + (Array.isArray(alt) ? alt.join(' ') : alt || '')).toLowerCase();
+    if (!words.some(w => all.includes(w))) return;
+    $('#matched').textContent = ++matched;
+    const odd = SIGNS.some(s => all.includes(s)); if (odd) $('#marked').textContent = ++marked;
+    $('#feed').prepend(make('li', {}, make('span', { textContent: new Date().toLocaleTimeString('en-GB') }), make('b', { className: odd ? 'warn' : '', textContent: name || all.trim().split(' ')[0] }), make('span', { textContent: (c.issuer && c.issuer.O) || '' })));
+    if ($('#feed').children.length > 500) $('#feed').lastChild.remove();
+  };
+});
+
+/* keys an older version of the page may have left in this browser */
+const OLD_KEYS = ['KS', 'KV', 'KH', 'KT', 'KA'];
+try { $('#keys').hidden = !OLD_KEYS.some(k => localStorage.getItem(k)); } catch { /* storage is off */ }
+$('#forget').onclick = () => { for (const k of OLD_KEYS) localStorage.removeItem(k); $('#keys').hidden = true; };
+
+go('scan');
 </script>
-</body></html>
+<!-- guide -->
+<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
+  <div class="sq-in">
+    <img src="about/mark.svg" width="52" height="52" alt="">
+    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">PublicEye عمل مستقل لعلي العنزي ولا يمثل أي خدمة يسألها، وما تكتبه فيه يذهب من متصفحك إلى تلك الخدمات، فلا تستخدمه إلا لعمل دفاعي مشروع وعلى أنظمة تملكها أو معك إذن مكتوب بفحصها.</span><span data-l="en" lang="en" dir="ltr">PublicEye is independent work by Ali AlEnezi and does not represent any service it asks. What you type goes from your browser to those services. Use it only for lawful, defensive work, on systems you own or have written permission to test.</span></p>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
+      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
+      <button type="button" class="sq-text" data-sq-lang><span data-l="ar" lang="ar" dir="rtl">English</span><span data-l="en" lang="en" dir="ltr">العربية</span></button>
+    </div>
+  </div>
+</dialog>
+<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
+  <div class="sq-ring" aria-hidden="true"></div>
+  <div class="sq-card">
+    <p class="sq-n"></p>
+    <div aria-live="polite">
+      <div class="sq-step" data-at="#modules" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الوحدات</span><span data-l="en" lang="en" dir="ltr">The modules</span></h2><p><span data-l="ar" lang="ar" dir="rtl">الأولى أجوبتها هنا، وما بعدها بحث يجرى في مواقع أخرى، وفي آخرها ما يخص ملاحظاتك.</span><span data-l="en" lang="en" dir="ltr">The first ones answer on this page, the next search on other sites, and the last are for your notes.</span></p></div>
+      <div class="sq-step" data-at="#scan" hidden><h2><span data-l="ar" lang="ar" dir="rtl">النطاق</span><span data-l="en" lang="en" dir="ltr">The domain</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اكتب نطاق جهتك ثم اضغط زر الفحص، أما ما تراه الآن فعينة.</span><span data-l="en" lang="en" dir="ltr">Type your own domain and press Check. What you see now is a sample.</span></p></div>
+      <div class="sq-step" data-at="#asks" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأسئلة</span><span data-l="en" lang="en" dir="ltr">The questions</span></h2><p><span data-l="ar" lang="ar" dir="rtl">ألغ ما لا تحتاج إليه، وأمام كل سؤال الخدمة التي تجيب عنه وعدد ما وجدت.</span><span data-l="en" lang="en" dir="ltr">Untick what you do not need. Beside each question is the service that answers it and how much it found.</span></p></div>
+      <div class="sq-step" data-at="#answers" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأجوبة</span><span data-l="en" lang="en" dir="ltr">The answers</span></h2><p><span data-l="ar" lang="ar" dir="rtl">لكل سؤال قسم، والأصفر يستحق النظر والأحمر يحتاج إلى إصلاح.</span><span data-l="en" lang="en" dir="ltr">Each question has its part. Yellow is worth a look, and red needs a repair.</span></p></div>
+    </div>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
+      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
+      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<script src="about/guide.js" data-key="publiceye-notice" defer></script>
+<!-- /guide -->
+</body>
+</html>
