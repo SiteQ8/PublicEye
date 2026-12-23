@@ -784,15 +784,15 @@ class Reporter:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PublicEye report: {target}</title>
 <style>
-body {{ max-width: 960px; margin: 0 auto; padding: 40px 24px; background: #fff; color: #221136; font: 16px/1.6 system-ui, "Segoe UI", Roboto, sans-serif; }}
+body {{ max-width: 960px; margin: 0 auto; padding: 40px 24px; background: #fff; color: #12201a; font: 16px/1.6 system-ui, "Segoe UI", Roboto, sans-serif; }}
 h1 {{ margin: 0; font-size: 30px; line-height: 1.25; }}
-h2 {{ margin: 36px 0 8px; font-size: 20px; color: #3a1c5c; }}
-p {{ color: #5c4a70; }}
+h2 {{ margin: 36px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #12201a; font-size: 20px; color: #0f2a20; }}
+p {{ color: #47574f; }}
 table {{ width: 100%; border-collapse: collapse; }}
-th, td {{ padding: 8px 16px 8px 0; border-top: 1px solid #ddd3e8; text-align: left; vertical-align: top; }}
+th, td {{ padding: 8px 16px 8px 0; border-bottom: 1px solid #d3dcd6; text-align: left; vertical-align: top; }}
 th {{ width: 220px; font-weight: 600; }}
 td {{ white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace; }}
-@media (max-width: 600px) {{ th, td {{ display: block; width: auto; }} td {{ padding-top: 0; border: 0; }} }}
+@media (max-width: 600px) {{ th, td {{ display: block; width: auto; }} th {{ padding-bottom: 0; border: 0; }} }}
 </style>
 </head>
 <body>

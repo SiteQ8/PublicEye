@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The page is white and forest green now, and `about/` explains it with the answers about an invented travel agency.
 - The page is laid out again, with one list of questions that shows who answers each and how much was found. It now works on a phone, where the modules could not be reached before.
 - The domain check opens on a sample, so a visitor sees a result without asking anything.
 - Results say what the browser really learned: a site that answers is no longer called a likely profile, and a header the browser cannot see is no longer called missing.
