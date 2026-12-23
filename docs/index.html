@@ -750,7 +750,8 @@ const logs = new CertificateLogs({
   state: state => { $('#state').textContent = state === 'reading' ? 'Reading' : 'No answer, trying again'; },
   found: ({ names, time }) => {
     seen++;
-    const name = names.find(n => words.some(w => n.toLowerCase().includes(w))); if (!name) return;
+    const reads = names.map(n => CertificateLogs.read(n.toLowerCase())), at = reads.findIndex(n => words.some(w => n.includes(w))); if (at < 0) return;
+    const name = reads[at]; // an Arabic name stands in the certificate as xn--
     if (!matched++) $('#feed').replaceChildren();
     const odd = SIGNS.some(s => name.toLowerCase().includes(s)); if (odd) marked++;
     $('#feed').prepend(make('li', {}, make('span', { textContent: new Date(time).toLocaleTimeString('en-GB') }), make('b', { className: odd ? 'warn' : '', textContent: name }), make('span', { textContent: names.length > 1 ? `and ${names.length - 1} more on it` : '' })));

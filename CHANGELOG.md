@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- New certificates are read by the page itself, from the public logs Tuscolo, Gouda and Eszigno. The CertStream server it listened to before still accepts the connection and sends nothing.
+- New certificates are read by the page itself, from the public logs Tuscolo, Gouda and Eszigno. The CertStream server it listened to before still accepts the connection and sends nothing. A word in Arabic is found too.
 - Searches on other sites open in a new tab. SearX and TGStat do not let another page show their results, so the frames they had here stayed empty.
 - Addresses of a domain are looked for with SearX. Phonebook.cz answers only those who pay now.
 - The page is white and forest green now, and `about/` explains it with the answers about an invented travel agency.
