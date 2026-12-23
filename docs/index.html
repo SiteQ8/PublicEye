@@ -53,7 +53,7 @@ button { cursor: pointer; }
 .btn.first { border-color: var(--green); background: var(--green); color: #fff; }
 .btn.first:hover { border-color: var(--forest); background: var(--forest); }
 .btn[disabled], .btn.first[disabled] { cursor: default; border-color: var(--line); background: var(--fill); color: var(--soft); }
-.btn.small { min-height: 44px; padding: 6px 16px; }
+.btn.small { min-height: 44px; padding: 6px 16px; white-space: nowrap; text-decoration: none; }
 label { color: var(--ink); }
 .box { width: 100%; min-height: 46px; padding: 8px 14px; line-height: 1.5; border: 1px solid var(--edge); border-radius: 0; background: var(--paper); color: var(--ink); }
 ::placeholder { color: var(--soft); opacity: 1; }
@@ -127,13 +127,6 @@ tbody th { font-weight: 600; }
 .figures dt { color: var(--soft); }
 .figures dd { font-weight: 700; font-size: 1.5rem; line-height: 1.35; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
-.tabs { display: flex; gap: 26px; overflow-x: auto; margin-top: 24px; border-bottom: 1px solid var(--edge); }
-.tabs button { flex: none; min-height: 46px; padding: 3px 0 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--soft); }
-.tabs button:hover { color: var(--ink); }
-.tabs button[aria-selected='true'] { border-bottom-color: var(--green); color: var(--ink); font-weight: 700; }
-.tabs button:focus-visible { outline-offset: -3px; }
-.frame p { margin-top: 16px; }
-.frame iframe { display: block; width: 100%; height: 560px; margin-top: 16px; border: 1px solid var(--edge); background: var(--paper); }
 .feed { max-height: 26rem; overflow-y: auto; }
 .feed li { display: grid; grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 12rem); gap: 4px 16px; padding-block: 9px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .feed span { color: var(--soft); }
@@ -272,7 +265,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
       <button class="btn" type="button" data-also="addresses">Addresses in public pages</button>
     </form>
     <div data-out></div>
-    <div class="frame" data-frame></div>
+    <div data-links></div>
   </section>
 
   <section class="pg" id="pg-user" hidden>
@@ -311,7 +304,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
       <input class="box" dir="auto" aria-label="A name, a user name or a word" placeholder="A name, a user name or a word" spellcheck="false">
       <button class="btn first" type="submit">Search</button>
     </form>
-    <div class="frame" data-frame></div>
+    <div data-links></div>
   </section>
 
   <section class="pg" id="pg-tg" hidden>
@@ -321,7 +314,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
       <input class="box" dir="auto" aria-label="A word" placeholder="A word, for example your brand" spellcheck="false">
       <button class="btn first" type="submit">Search</button>
     </form>
-    <div class="frame" data-frame></div>
+    <div data-links></div>
   </section>
 
   <section class="pg" id="pg-dark" hidden>
@@ -331,7 +324,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
       <input class="box" dir="auto" aria-label="A word" placeholder="Your organization or domain" spellcheck="false">
       <button class="btn first" type="submit">Search</button>
     </form>
-    <div class="frame" data-frame></div>
+    <div data-links></div>
   </section>
 
   <section class="pg" id="pg-dorks" hidden>
@@ -342,7 +335,6 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
       <button class="btn first" type="submit">Write the queries</button>
     </form>
     <div data-out></div>
-    <div class="frame" data-frame></div>
   </section>
 
   <section class="pg" id="pg-wayback" hidden>
@@ -389,7 +381,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
       <input class="box" dir="auto" aria-label="Words" placeholder="Words that describe the image" spellcheck="false">
       <button class="btn first" type="submit">Search</button>
     </form>
-    <div class="frame" data-frame></div>
+    <div data-links></div>
     <div class="part">
       <h2>Starting from a picture</h2>
       <ul class="places">
@@ -407,7 +399,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
       <input class="box" aria-label="Phone number" placeholder="+965 0000 0000" inputmode="tel" spellcheck="false">
       <button class="btn first" type="submit">Search</button>
     </form>
-    <div class="frame" data-frame></div>
+    <div data-links></div>
   </section>
 
   <section class="pg" id="pg-ioc" hidden>
@@ -456,9 +448,9 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
           <tr><th scope="row">Registration</th><td>rdap.org</td><td>Within 15 seconds</td></tr>
           <tr><th scope="row">Security headers</th><td>The domain itself, one request for its front page</td><td>Within 12 seconds</td></tr>
           <tr><th scope="row">User name</th><td>The 20 sites in its table</td><td>Within 5 seconds from each site</td></tr>
-          <tr><th scope="row">New certificates</th><td>The public logs Tuscolo, Gouda and Eszigno, whose addresses are in the list at www.gstatic.com. They do not receive your words</td><td>Until you stop it, and the latest 500 names are kept</td></tr>
-          <tr><th scope="row">Social media, addresses, dark web, queries, images, phone</th><td>searx.be</td><td>In a frame</td></tr>
-          <tr><th scope="row">Telegram</th><td>tgstat.com and lyzem.com</td><td>In a frame</td></tr>
+          <tr><th scope="row">New certificates</th><td>The public logs Tuscolo, Gouda and Eszigno, or the next one when one of them does not answer. Their addresses come from the list at www.gstatic.com. They do not receive your words</td><td>Until you stop it, and the latest 500 names are kept</td></tr>
+          <tr><th scope="row">Social media, addresses, dark web, queries, images, phone</th><td>searx.be</td><td>In a new tab</td></tr>
+          <tr><th scope="row">Telegram</th><td>tgstat.com and lyzem.com</td><td>In a new tab</td></tr>
           <tr><th scope="row">Archive, GitHub, Bitcoin</th><td>web.archive.org, github.com and blockchain.com</td><td>In a new tab</td></tr>
         </tbody>
       </table>
@@ -662,17 +654,12 @@ $('#scan').addEventListener('submit', async e => {
   button.disabled = false; button.textContent = 'Check';
 });
 
-/* searches that open on another site: in a frame with a tab for each source, and a link for when the site refuses to be framed */
-function frame(box, sources, word) {
-  const link = make('a', { target: '_blank', rel: 'noopener noreferrer', textContent: 'open it in a new tab' });
-  const view = make('iframe', { title: 'Search results', referrerPolicy: 'no-referrer' });
-  const tabs = make('div', { className: 'tabs' }); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Search sites');
-  const show = i => { [...tabs.children].forEach((b, n) => b.setAttribute('aria-selected', n === i)); link.href = view.src = sources[i][1]; };
-  sources.forEach(([name], i) => { const b = make('button', { type: 'button', textContent: name, onclick: () => show(i) }); b.setAttribute('role', 'tab'); tabs.append(b); });
-  show(0);
-  box.replaceChildren(tabs, make('p', {}, 'Results for ', make('bdi', { textContent: word }), '. If the frame stays empty, ', link, '.'), view);
+/* searches on other sites. They open in a tab of their own, because the search sites do not let another page show their results */
+function searches(box, rows) {
+  box.replaceChildren(table(['Where', 'What is asked', ''], rows.map(([name, words, url]) => [name, make('code', { textContent: words }), elsewhere(url)])));
 }
-const searx = (q, more = '') => 'https://searx.be/search?q=' + enc(q) + more;
+const elsewhere = url => make('a', { className: 'btn small', href: url, target: '_blank', rel: 'noopener noreferrer', textContent: 'Open the results' });
+const searx = (name, q, more = '') => [name, q, 'https://searx.be/search?q=' + enc(q) + more];
 const open = url => window.open(url, '_blank', 'noopener,noreferrer');
 const DORKS = d => [
   ['Documents', `site:${d} filetype:pdf OR filetype:doc OR filetype:xls OR filetype:ppt`],
@@ -715,14 +702,14 @@ const ASK = {
     page.querySelector('[data-out]').replaceChildren(table(['Site', 'Address of the page', 'What happened'], sites.map(([name, url], i) => [name, make('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: url.replace('https://', '') }), cells[i]])));
     await Promise.all(sites.map(([, url], i) => fetch(url, { mode: 'no-cors', signal: AbortSignal.timeout(5000) }).then(() => { cells[i].textContent = 'Answered, open it to see'; }, () => { cells[i].textContent = 'Did not answer, open it to see'; })));
   },
-  social(v, page) { frame(page.querySelector('[data-frame]'), [['SearX, social media', searx(v, '&categories=social+media')], ['SearX, all pages', searx(v)]], v); },
-  tg(v, page) { frame(page.querySelector('[data-frame]'), [['TGStat', 'https://tgstat.com/search?q=' + enc(v)], ['Lyzem', 'https://lyzem.com/search?q=' + enc(v)]], v); },
-  dark(v, page) { frame(page.querySelector('[data-frame]'), [['Onion addresses', searx(v, '+site:onion.ly+OR+darknet+OR+.onion')], ['Leaks', searx(v, '+leaked+OR+breach+OR+pastebin')]], v); },
-  image(v, page) { frame(page.querySelector('[data-frame]'), [['SearX, images', searx(v, '&categories=images')]], v); },
-  phone(v, page) { frame(page.querySelector('[data-frame]'), [['SearX', searx('"' + v + '" phone OR caller OR carrier')]], v); },
+  social(v, page) { searches(page.querySelector('[data-links]'), [searx('SearX, social media', v, '&categories=social+media'), searx('SearX, all pages', v)]); },
+  tg(v, page) { searches(page.querySelector('[data-links]'), [['TGStat', v, 'https://tgstat.com/search?q=' + enc(v)], ['Lyzem', v, 'https://lyzem.com/search?q=' + enc(v)]]); },
+  dark(v, page) { searches(page.querySelector('[data-links]'), [searx('SearX, onion addresses', v + ' site:onion.ly OR darknet OR .onion'), searx('SearX, leaks', v + ' leaked OR breach OR pastebin')]); },
+  image(v, page) { searches(page.querySelector('[data-links]'), [searx('SearX, images', v, '&categories=images')]); },
+  phone(v, page) { searches(page.querySelector('[data-links]'), [searx('SearX', '"' + v + '" phone OR caller OR carrier')]); },
   dorks(v, page) {
-    const d = bare(v), box = page.querySelector('[data-frame]');
-    page.querySelector('[data-out]').replaceChildren(table(['What it looks for', 'The query', ''], DORKS(d).map(([name, q]) => [name, make('code', { textContent: q }), make('button', { type: 'button', className: 'btn small', textContent: 'Search', onclick: () => { frame(box, [['SearX', searx(q)]], name.toLowerCase()); box.scrollIntoView({ block: 'start' }); } })])));
+    const rows = DORKS(bare(v)).map(([name, q]) => [name, make('code', { textContent: q }), elsewhere(searx(name, q)[2])]);
+    page.querySelector('[data-out]').replaceChildren(table(['What it looks for', 'The query', ''], rows));
   },
   wayback(v) { open('https://web.archive.org/web/*/' + encodeURI(v.trim())); },
   github(v) { open('https://github.com/search?type=code&q=' + enc(v)); },
@@ -736,7 +723,7 @@ for (const form of $$('[data-ask]')) form.addEventListener('submit', async e => 
 });
 $('[data-also="addresses"]').onclick = e => {
   const page = e.target.closest('.pg'), field = page.querySelector('input'), v = field.value.trim(), mark = '@' + bare(v.split('@').pop());
-  if (v) frame(page.querySelector('[data-frame]'), [['SearX', searx('"' + mark + '"')]], mark); else field.focus();
+  if (v) searches(page.querySelector('[data-links]'), [searx('SearX', '"' + mark + '"')]); else field.focus();
 };
 
 /* cases and indicators */

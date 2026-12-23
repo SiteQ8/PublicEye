@@ -28,7 +28,7 @@ These modules show their answer on the page:
 | User name | The 20 sites themselves | The address a user name would have on each site, and whether the site answered |
 | New certificates | The public logs Tuscolo, Gouda and Eszigno | Certificates seconds after they are logged, filtered by your words in the browser |
 
-These ones open a search on another site, in a frame or a new tab: social media, Telegram, dark web mentions, 14 search queries for a domain, archived pages, code on GitHub, a Bitcoin address, images and a phone number.
+These ones write the search for you and open it on another site, in a new tab: social media, Telegram, dark web mentions, 14 search queries for a domain, archived pages, code on GitHub, a Bitcoin address, images and a phone number.
 
 The page of cases and indicators holds three made-up cases, labeled as demo data, and keeps what you add until you close it.
 
@@ -63,7 +63,7 @@ Several modules can be named with commas between them: `-m domain,ssl,email`. Ot
 - A browser cannot read the headers of most sites, and cannot tell a missing profile from a real one. The page says so where it matters; the command line reads the headers.
 - The ports come from the last time Shodan looked, so a port on record may be closed today.
 - DKIM is looked for under usual names only, so "none answered" is not proof that there is none.
-- Search sites sometimes refuse to be shown in a frame. Each result has a link that opens it in a new tab.
+- The search sites do not let another page show their results, and some of them check first that you are a person.
 
 ## Tests
 
