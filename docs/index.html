@@ -269,7 +269,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
     <form class="ask" data-ask="email">
       <input class="box" aria-label="Domain or email address" placeholder="A domain or an email address" autocapitalize="none" spellcheck="false">
       <button class="btn first" type="submit">Check</button>
-      <button class="btn" type="button" data-also="addresses">Addresses already public</button>
+      <button class="btn" type="button" data-also="addresses">Addresses in public pages</button>
     </form>
     <div data-out></div>
     <div class="frame" data-frame></div>
@@ -287,7 +287,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
 
   <section class="pg" id="pg-cert" hidden>
     <h1>New certificates</h1>
-    <p>Follows the public CertStream feed and keeps the certificates whose names contain your words. A name that also says login, secure, verify, account, signin or banking is marked as worth a look.</p>
+    <p>Reads new certificates from three public logs, seconds after they are written there, and keeps those whose names contain your words. A name that also says login, secure, verify, account, signin or banking is marked as worth a look.</p>
     <form class="ask" id="stream">
       <input class="box" id="words" aria-label="Words to look for, with commas between them" value="example, bank, login" autocapitalize="none" spellcheck="false">
       <button class="btn first" type="submit" id="follow">Start</button>
@@ -296,11 +296,11 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
       <div><dt>Seen</dt><dd id="seen">0</dd></div>
       <div><dt>With your words</dt><dd id="matched">0</dd></div>
       <div><dt>Worth a look</dt><dd id="marked">0</dd></div>
-      <div><dt>The feed</dt><dd id="state" role="status">Not started</dd></div>
+      <div><dt>The logs</dt><dd id="state" role="status">Not started</dd></div>
     </dl>
     <div class="part">
       <h2>Matching names, the latest first</h2>
-      <ul class="feed" id="feed"><li><p>Press Start. The feed is run by others and is sometimes down.</p></li></ul>
+      <ul class="feed" id="feed"><li><p>Press Start. It reads about 60 MB an hour until you stop it.</p></li></ul>
     </div>
   </section>
 
@@ -456,8 +456,8 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
           <tr><th scope="row">Registration</th><td>rdap.org</td><td>Within 15 seconds</td></tr>
           <tr><th scope="row">Security headers</th><td>The domain itself, one request for its front page</td><td>Within 12 seconds</td></tr>
           <tr><th scope="row">User name</th><td>The 20 sites in its table</td><td>Within 5 seconds from each site</td></tr>
-          <tr><th scope="row">New certificates</th><td>certstream.calidog.io</td><td>Until you stop it, and the latest 500 names are kept</td></tr>
-          <tr><th scope="row">Social media, dark web, queries, images, phone</th><td>searx.be, and phonebook.cz for social media and addresses</td><td>In a frame</td></tr>
+          <tr><th scope="row">New certificates</th><td>The public logs Tuscolo, Gouda and Eszigno, whose addresses are in the list at www.gstatic.com. They do not receive your words</td><td>Until you stop it, and the latest 500 names are kept</td></tr>
+          <tr><th scope="row">Social media, addresses, dark web, queries, images, phone</th><td>searx.be</td><td>In a frame</td></tr>
           <tr><th scope="row">Telegram</th><td>tgstat.com and lyzem.com</td><td>In a frame</td></tr>
           <tr><th scope="row">Archive, GitHub, Bitcoin</th><td>web.archive.org, github.com and blockchain.com</td><td>In a new tab</td></tr>
         </tbody>
@@ -477,6 +477,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
 
 <footer class="foot"><div class="wrap"><p>PublicEye is independent work by Ali AlEnezi, under the MIT license. Use it only on systems you own or have written permission to test, and look people up only for lawful, defensive work.</p></div></footer>
 
+<script src="logs.js"></script>
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids); return el; };
@@ -714,7 +715,7 @@ const ASK = {
     page.querySelector('[data-out]').replaceChildren(table(['Site', 'Address of the page', 'What happened'], sites.map(([name, url], i) => [name, make('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: url.replace('https://', '') }), cells[i]])));
     await Promise.all(sites.map(([, url], i) => fetch(url, { mode: 'no-cors', signal: AbortSignal.timeout(5000) }).then(() => { cells[i].textContent = 'Answered, open it to see'; }, () => { cells[i].textContent = 'Did not answer, open it to see'; })));
   },
-  social(v, page) { frame(page.querySelector('[data-frame]'), [['SearX, social media', searx(v, '&categories=social+media')], ['Phonebook.cz', 'https://phonebook.cz/search?query=' + enc(v)], ['SearX, all pages', searx(v)]], v); },
+  social(v, page) { frame(page.querySelector('[data-frame]'), [['SearX, social media', searx(v, '&categories=social+media')], ['SearX, all pages', searx(v)]], v); },
   tg(v, page) { frame(page.querySelector('[data-frame]'), [['TGStat', 'https://tgstat.com/search?q=' + enc(v)], ['Lyzem', 'https://lyzem.com/search?q=' + enc(v)]], v); },
   dark(v, page) { frame(page.querySelector('[data-frame]'), [['Onion addresses', searx(v, '+site:onion.ly+OR+darknet+OR+.onion')], ['Leaks', searx(v, '+leaked+OR+breach+OR+pastebin')]], v); },
   image(v, page) { frame(page.querySelector('[data-frame]'), [['SearX, images', searx(v, '&categories=images')]], v); },
@@ -734,8 +735,8 @@ for (const form of $$('[data-ask]')) form.addEventListener('submit', async e => 
   b.disabled = true; try { await ASK[form.dataset.ask](v, form.closest('.pg')); } finally { b.disabled = false; }
 });
 $('[data-also="addresses"]').onclick = e => {
-  const page = e.target.closest('.pg'), field = page.querySelector('input'), v = field.value.trim();
-  if (v) frame(page.querySelector('[data-frame]'), [['Phonebook.cz', 'https://phonebook.cz/search?query=' + enc(v)]], v); else field.focus();
+  const page = e.target.closest('.pg'), field = page.querySelector('input'), v = field.value.trim(), mark = '@' + bare(v.split('@').pop());
+  if (v) frame(page.querySelector('[data-frame]'), [['SearX', searx('"' + mark + '"')]], mark); else field.focus();
 };
 
 /* cases and indicators */
@@ -753,34 +754,32 @@ function cases() {
 $('#keep').addEventListener('submit', e => { e.preventDefault(); const v = $('#value').value.trim(); if (!v) { $('#value').focus(); return; } added.unshift([$('#kind').value, v, '']); $('#value').value = ''; cases(); });
 cases();
 
-/* new certificates */
-let feed = null, seen = 0, matched = 0, marked = 0;
+/* new certificates. logs.js reads them from the public logs, and your words are compared here */
 const SIGNS = ['login', 'secure', 'verify', 'account', 'signin', 'banking'];
+let words = [], seen = 0, matched = 0, marked = 0;
+const show = () => { for (const [id, n] of Object.entries({ seen, matched, marked })) $('#' + id).textContent = n.toLocaleString('en-GB'); };
+const tell = text => $('#feed').replaceChildren(make('li', {}, make('p', { textContent: text })));
+const logs = new CertificateLogs({
+  state: state => { $('#state').textContent = state === 'reading' ? 'Reading' : 'No answer, trying again'; },
+  found: ({ names, time }) => {
+    seen++;
+    const name = names.find(n => words.some(w => n.toLowerCase().includes(w))); if (!name) return;
+    if (!matched++) $('#feed').replaceChildren();
+    const odd = SIGNS.some(s => name.toLowerCase().includes(s)); if (odd) marked++;
+    $('#feed').prepend(make('li', {}, make('span', { textContent: new Date(time).toLocaleTimeString('en-GB') }), make('b', { className: odd ? 'warn' : '', textContent: name }), make('span', { textContent: names.length > 1 ? `and ${names.length - 1} more on it` : '' })));
+    if ($('#feed').children.length > 500) $('#feed').lastChild.remove();
+  },
+});
 $('#stream').addEventListener('submit', e => {
   e.preventDefault();
-  const state = $('#state'), button = $('#follow');
-  if (feed && feed.readyState < 2) { feed.close(); return; }
-  const words = $('#words').value.toLowerCase().split(',').map(w => w.trim()).filter(Boolean);
+  if (logs.run) { logs.stop(); $('#state').textContent = 'Stopped'; $('#follow').textContent = 'Start'; show(); return; }
+  words = $('#words').value.toLowerCase().split(',').map(w => w.trim()).filter(Boolean);
   if (!words.length) { $('#words').focus(); return; }
-  const tell = text => $('#feed').replaceChildren(make('li', {}, make('p', { textContent: text })));
-  seen = matched = marked = 0; for (const id of ['seen', 'matched', 'marked']) $('#' + id).textContent = 0;
-  tell('Nothing with your words yet.'); state.textContent = 'Connecting'; button.textContent = 'Stop';
-  let was = false;
-  try { feed = new WebSocket('wss://certstream.calidog.io/'); } catch { state.textContent = 'No answer'; button.textContent = 'Start'; return; }
-  feed.onopen = () => { was = true; state.textContent = 'Connected'; };
-  feed.onclose = () => { state.textContent = was ? 'Stopped' : 'No answer'; button.textContent = 'Start'; if (!was) tell('The feed did not answer. It is run by others and is sometimes down.'); };
-  feed.onmessage = m => {
-    let c; try { const d = JSON.parse(m.data); if (d.message_type !== 'certificate_update') return; c = d.data.leaf_cert; } catch { return; }
-    $('#seen').textContent = ++seen;
-    const name = (c.subject && c.subject.CN) || '', alt = c.extensions && c.extensions.subjectAltName, all = (name + ' ' + (Array.isArray(alt) ? alt.join(' ') : alt || '')).toLowerCase();
-    if (!words.some(w => all.includes(w))) return;
-    if (!matched) $('#feed').replaceChildren();
-    $('#matched').textContent = ++matched;
-    const odd = SIGNS.some(s => all.includes(s)); if (odd) $('#marked').textContent = ++marked;
-    $('#feed').prepend(make('li', {}, make('span', { textContent: new Date().toLocaleTimeString('en-GB') }), make('b', { className: odd ? 'warn' : '', textContent: name || all.trim().split(' ')[0] }), make('span', { textContent: (c.issuer && c.issuer.O) || '' })));
-    if ($('#feed').children.length > 500) $('#feed').lastChild.remove();
-  };
+  seen = matched = marked = 0; show(); tell('Nothing with your words yet.');
+  $('#state').textContent = 'Connecting'; $('#follow').textContent = 'Stop';
+  logs.start();
 });
+setInterval(() => { if (logs.run) show(); }, 1000);
 
 /* keys an older version of the page may have left in this browser */
 const OLD_KEYS = ['KS', 'KV', 'KH', 'KT', 'KA'];
