@@ -26,7 +26,7 @@ These modules show their answer on the page:
 | Ports on record | internetdb.shodan.io | Ports, host names, known faults and products of one address, with no key |
 | Mail protection | dns.google | Mail servers, SPF, DMARC, and DKIM under 10 usual names |
 | User name | The 20 sites themselves | The address a user name would have on each site, and whether the site answered |
-| New certificates | The public logs Tuscolo, Gouda and Eszigno | Certificates seconds after they are logged, filtered by your words in the browser |
+| New certificates | The public logs Gouda and Eszigno | Certificates seconds after they are logged, filtered by your words in the browser |
 
 These ones write the search for you and open it on another site, in a new tab: social media, Telegram, dark web mentions, 14 search queries for a domain, archived pages, code on GitHub, a Bitcoin address, images and a phone number.
 

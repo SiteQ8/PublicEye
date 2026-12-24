@@ -280,7 +280,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
 
   <section class="pg" id="pg-cert" hidden>
     <h1>New certificates</h1>
-    <p>Reads new certificates from three public logs, seconds after they are written there, and keeps those whose names contain your words. A name that also says login, secure, verify, account, signin or banking is marked as worth a look.</p>
+    <p>Reads new certificates from two public logs, seconds after they are written there, and keeps those whose names contain your words. A name that also says login, secure, verify, account, signin or banking is marked as worth a look.</p>
     <form class="ask" id="stream">
       <input class="box" id="words" aria-label="Words to look for, with commas between them" value="example, bank, login" autocapitalize="none" spellcheck="false">
       <button class="btn first" type="submit" id="follow">Start</button>
@@ -293,7 +293,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
     </dl>
     <div class="part">
       <h2>Matching names, the latest first</h2>
-      <ul class="feed" id="feed"><li><p>Press Start. It reads about 60 MB an hour until you stop it.</p></li></ul>
+      <ul class="feed" id="feed"><li><p>Press Start. It reads 35 to 50 MB an hour until you stop it.</p></li></ul>
     </div>
   </section>
 
@@ -448,7 +448,7 @@ code { font: .9375rem/1.6 var(--mono); overflow-wrap: anywhere; }
           <tr><th scope="row">Registration</th><td>rdap.org</td><td>Within 15 seconds</td></tr>
           <tr><th scope="row">Security headers</th><td>The domain itself, one request for its front page</td><td>Within 12 seconds</td></tr>
           <tr><th scope="row">User name</th><td>The 20 sites in its table</td><td>Within 5 seconds from each site</td></tr>
-          <tr><th scope="row">New certificates</th><td>The public logs Tuscolo, Gouda and Eszigno, or the next one when one of them does not answer. Their addresses come from the list at www.gstatic.com. They do not receive your words</td><td>Until you stop it, and the latest 500 names are kept</td></tr>
+          <tr><th scope="row">New certificates</th><td>The public logs Gouda and Eszigno, or the next one when one of them does not answer. Their addresses come from the list at www.gstatic.com. They do not receive your words</td><td>Until you stop it, and the latest 500 names are kept</td></tr>
           <tr><th scope="row">Social media, addresses, dark web, queries, images, phone</th><td>searx.be</td><td>In a new tab</td></tr>
           <tr><th scope="row">Telegram</th><td>tgstat.com and lyzem.com</td><td>In a new tab</td></tr>
           <tr><th scope="row">Archive, GitHub, Bitcoin</th><td>web.archive.org, github.com and blockchain.com</td><td>In a new tab</td></tr>
